@@ -1,0 +1,3 @@
+{{- /* same ids as kramdown, so that old #anchors keep working */ -}}
+{{- $id := .PlainText | replaceRE `^[^a-zA-Z]+` "" | replaceRE `[^a-zA-Z0-9 -]` "" | replaceRE " " "-" | lower -}}
+<h{{ .Level }} id="{{ $id | default "section" }}">{{ .Text }}</h{{ .Level }}>

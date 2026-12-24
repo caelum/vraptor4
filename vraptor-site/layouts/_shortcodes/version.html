@@ -1,0 +1,1 @@
+{{- $k := .Get 0 -}}{{- with index hugo.Data.versions $k -}}{{ . }}{{- else -}}{{ warnf "no version for %s" $k }}VERSION{{- end -}}

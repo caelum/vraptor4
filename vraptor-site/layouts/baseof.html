@@ -1,0 +1,25 @@
+<!DOCTYPE HTML>
+<html lang="{{ .Site.Language.Name }}">
+  {{ partial "head.html" . }}
+  <body>
+    {{ partial "header.html" . }}
+    {{- $lang := .Site.Language.Name -}}
+    {{- $nav := index hugo.Data.nav $lang .Section -}}
+    {{ with $nav }}
+    <nav class="doc-nav container">
+      <h1>{{ .title }}</h1>
+      <ul>
+        {{ range .items }}<li><a href="{{ index . 0 }}">{{ index . 1 }}</a></li>
+        {{ end }}
+      </ul>
+    </nav>
+    {{ end }}
+    <main class="container{{ if eq .Section "docs" }} doc-container{{ end }}">
+      {{ block "main" . }}{{ end }}
+    </main>
+    {{ if not $nav }}{{ partial (printf "footer-%s.html" $lang) . }}{{ end }}
+    <script src="/{{ $lang }}/search-index.js"></script>
+    <script src="/js/headers.js"></script>
+    <script src="/js/search.js"></script>
+  </body>
+</html>

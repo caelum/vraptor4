@@ -1,0 +1,15 @@
+{{- $head := false -}}{{- range .THead }}{{ range . }}{{ if .Text }}{{ $head = true }}{{ end }}{{ end }}{{ end -}}
+<table{{ with .Attributes.class }} class="{{ . }}"{{ end }}>
+{{- if $head }}
+<thead>
+{{- range .THead }}
+<tr>{{ range . }}<th>{{ .Text }}</th>{{ end }}</tr>
+{{- end }}
+</thead>
+{{- end }}
+<tbody>
+{{- range .TBody }}
+<tr>{{ range . }}<td>{{ .Text }}</td>{{ end }}</tr>
+{{- end }}
+</tbody>
+</table>

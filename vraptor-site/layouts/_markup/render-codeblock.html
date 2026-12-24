@@ -1,0 +1,6 @@
+{{- $lang := .Type -}}{{- $code := .Inner -}}
+{{- if not $lang -}}{{- with findRESubmatch `^\s*#!([a-zA-Z0-9]+)[ \t]*\r?\n` $code 1 -}}
+{{- $lang = index . 0 1 -}}{{- $code = strings.TrimPrefix (index . 0 0) $code -}}{{- end -}}{{- end -}}
+{{- $r := transform.HighlightCodeBlock . (dict "type" $lang) -}}
+{{- $lexer := cond (eq $lang "jsp") "html" $lang -}}{{- if not (transform.CanHighlight $lexer) -}}{{- $lexer = "text" -}}{{- end -}}
+<pre><code{{ with $lang }} class="language-{{ . }}"{{ end }}>{{ (transform.Highlight $code $lexer "hl_inline=true,noClasses=false") | replaceRE `^<code[^>]*>|</code>$` "" | safeHTML }}</code></pre>

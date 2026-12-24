@@ -1,0 +1,28 @@
+baseURL = 'https://www.vraptor.org/'
+disableKinds = ['taxonomy', 'term', 'rss']
+defaultContentLanguage = 'en'
+defaultContentLanguageInSubdir = true
+
+[mediaTypes.'text/javascript']
+  suffixes = ['js']
+[outputFormats.searchindex]
+  mediaType = 'text/javascript'
+  baseName = 'search-index'
+  isPlainText = true
+  notAlternative = true
+[outputs]
+  home = ['html', 'searchindex']
+
+[languages.en]
+  weight = 1
+  contentDir = 'content/en'
+[languages.pt]
+  weight = 2
+  contentDir = 'content/pt'
+
+[markup.goldmark.renderer]
+  unsafe = true
+[markup.goldmark.parser.attribute]
+  block = true
+[markup.highlight]
+  noClasses = false

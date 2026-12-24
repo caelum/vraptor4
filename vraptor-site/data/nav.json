@@ -1,0 +1,226 @@
+{
+ "en": {
+  "docs": {
+   "title": "Documentation",
+   "items": [
+    [
+     "/en/docs/one-minute-guide",
+     "One minute guide"
+    ],
+    [
+     "/en/docs/ten-minute-guide",
+     "Ten minute guide"
+    ],
+    [
+     "/en/docs/controllers-rest",
+     "REST Controllers"
+    ],
+    [
+     "/en/docs/components",
+     "Components"
+    ],
+    [
+     "/en/docs/converters",
+     "Converters"
+    ],
+    [
+     "/en/docs/validation",
+     "Validation"
+    ],
+    [
+     "/en/docs/interceptors",
+     "Interceptors"
+    ],
+    [
+     "/en/docs/events",
+     "Events"
+    ],
+    [
+     "/en/docs/view-and-ajax",
+     "View and Ajax"
+    ],
+    [
+     "/en/docs/download-and-upload",
+     "Download and Upload"
+    ],
+    [
+     "/en/docs/environment",
+     "Environment"
+    ],
+    [
+     "/en/docs/plugins",
+     "Plugins"
+    ],
+    [
+     "/en/docs/dependencies-and-prerequisites",
+     "Dependencies and prerequisites"
+    ],
+    [
+     "/en/docs/testing-components-and-controllers",
+     "Testing Components and Controllers"
+    ],
+    [
+     "/en/docs/migrating-vraptor3-project",
+     "Migrating from VRaptor 3"
+    ],
+    [
+     "/en/docs/contributing-to-vraptor",
+     "Contributing to VRaptor"
+    ],
+    [
+     "/en/docs/articles-and-presentations",
+     "Articles and Presentations"
+    ]
+   ]
+  },
+  "cookbook": {
+   "title": "Cookbook",
+   "items": [
+    [
+     "/en/cookbook/accepting-urls-ending-with-a-slash",
+     "Accepting URLs ending with a slash"
+    ],
+    [
+     "/en/cookbook/building-a-web-application-with-java8-vraptor4-wildfly",
+     "Building a Web Application with Java 8 and VRaptor4 on Wildfly"
+    ],
+    [
+     "/en/cookbook/avoiding-browser-cache",
+     "Avoiding browser cache"
+    ],
+    [
+     "/en/cookbook/using-the-referer-header-to-redirect",
+     "Using Referer Header to redirect"
+    ],
+    [
+     "/en/cookbook/integrating-vraptor-with-tiles3",
+     "Integrating VRaptor with Tiles 3"
+    ],
+    [
+     "/en/cookbook/using-conversation-scoped",
+     "Using @ConversationScoped on VRaptor 4"
+    ],
+    [
+     "/en/cookbook/using-angularjs-vraptor4",
+     "Using AngularJS on VRaptor4"
+    ],
+    [
+     "/en/cookbook/integrating-vraptor-with-tagrialib",
+     "Integrating VRaptor with Tagria"
+    ]
+   ]
+  }
+ },
+ "pt": {
+  "docs": {
+   "title": "Documentação",
+   "items": [
+    [
+     "/pt/docs/guia-de-1-minuto",
+     "Guia inicial de 1 minuto"
+    ],
+    [
+     "/pt/docs/guia-de-10-minutos",
+     "Guia inicial de 10 minutos"
+    ],
+    [
+     "/pt/docs/controllers-rest",
+     "Controllers Rest"
+    ],
+    [
+     "/pt/docs/componentes",
+     "Componentes"
+    ],
+    [
+     "/pt/docs/conversores",
+     "Conversores"
+    ],
+    [
+     "/pt/docs/validacao",
+     "Validação"
+    ],
+    [
+     "/pt/docs/interceptadores",
+     "Interceptadores"
+    ],
+    [
+     "/pt/docs/eventos",
+     "Eventos"
+    ],
+    [
+     "/pt/docs/trabalhando-com-a-view",
+     "Trabalhando com a View"
+    ],
+    [
+     "/pt/docs/download-e-upload",
+     "Download e Upload"
+    ],
+    [
+     "/pt/docs/environment",
+     "Environment"
+    ],
+    [
+     "/pt/docs/plugins",
+     "Plugins"
+    ],
+    [
+     "/pt/docs/dependencias-e-pre-requisitos",
+     "Dependências e pré requisitos"
+    ],
+    [
+     "/pt/docs/testando-componentes-e-controllers",
+     "Testando Componentes e Controllers"
+    ],
+    [
+     "/pt/docs/migrando-de-um-projeto-com-vraptor3",
+     "Migrando de um projeto com VRaptor 3"
+    ],
+    [
+     "/pt/docs/contribuindo-com-o-vraptor",
+     "Contribuindo com o VRaptor"
+    ],
+    [
+     "/pt/docs/artigos-e-apresentacoes",
+     "Artigos e Apresentações"
+    ]
+   ]
+  },
+  "cookbook": {
+   "title": "Cookbook",
+   "items": [
+    [
+     "/pt/cookbook/aceitando-urls-com-ou-sem-barra-no-final",
+     "Aceitando URLs com ou sem barra no final"
+    ],
+    [
+     "/pt/cookbook/construindo-uma-aplicacao-web-com-java8-vraptor4-wildfly",
+     "Construindo uma Aplicação Web com Java 8 e VRaptor 4 no Wildfly"
+    ],
+    [
+     "/pt/cookbook/evitando-que-o-browser-faca-cache-das-paginas",
+     "Evitando que o browser faça cache das páginas"
+    ],
+    [
+     "/pt/cookbook/usando-o-header-referer-para-fazer-redirecionamentos",
+     "Usando o Header Referer para fazer redirecionamentos"
+    ],
+    [
+     "/pt/cookbook/integrando-vraptor-com-tiles3",
+     "Integrando o VRaptor com Tiles 3"
+    ],
+    [
+     "/pt/cookbook/utilizando-conversation-scoped",
+     "Utilizando o @ConversationScoped no VRaptor4"
+    ],
+    [
+     "/pt/cookbook/utilizando-angularjs-vraptor4",
+     "Utilizando AngularJS no VRaptor4"
+    ],
+    [
+     "/pt/cookbook/integrando-vraptor-com-tagrialib",
+     "Integrando o VRaptor com Tagria"
+    ]
+   ]
+  }
+ }
+}

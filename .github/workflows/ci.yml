@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    container:
+      # maven:3.9.16-eclipse-temurin-8-noble
+      image: maven@sha256:0f402712b7a469189cfea5ec69cdcadcb32b22aaf1ea62777ab925c3d8470175
+      env:
+        # JstlLocalizationTest skips tests unless the default locale is exactly "en"
+        LANG: C.UTF-8
+        LC_ALL: C.UTF-8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /root/.m2/repository
+          key: maven-${{ hashFiles('**/pom*.xml') }}
+          restore-keys: maven-
+
+      - name: Build and test core
+        run: mvn -B install
+
+      - name: Build and test samples
+        run: |
+          mvn -B -f vraptor-musicjungle/pom.xml package
+          mvn -B -f vraptor-blank-project/pom.xml package
+
+      - name: Check that the samples run
+        run: etc/smoke-test.sh
+
+      - name: Check that the build changed no tracked file
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git diff --exit-code

@@ -1,12 +1,12 @@
 ![image](https://cloud.githubusercontent.com/assets/1529021/7015058/0844e14c-dca4-11e4-8d7b-e0546b6ec74d.png)
 
-[![][travis img]][travis]
+[![][ci img]][ci]
 [![][maven img]][maven]
 [![][release img]][release]
 [![][license img]][license]
 
-[travis]:https://travis-ci.org/caelum/vraptor4
-[travis img]:https://travis-ci.org/caelum/vraptor4.svg?branch=master
+[ci]:https://github.com/caelum/vraptor4/actions/workflows/ci.yml
+[ci img]:https://github.com/caelum/vraptor4/actions/workflows/ci.yml/badge.svg?branch=master
 
 [maven]:http://search.maven.org/#search|gav|1|g:"br.com.caelum"%20AND%20a:"vraptor"
 [maven img]:https://maven-badges.herokuapp.com/maven-central/br.com.caelum/vraptor/badge.svg

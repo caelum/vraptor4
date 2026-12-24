@@ -26,8 +26,9 @@ jobs:
       - name: Build
         # hugo v0.171.2
         run: |
-          mkdir -m 777 public
-          docker run --rm --network none -v "$PWD/vraptor-site:/project:ro" -v "$PWD/public:/public" \
+          mkdir public
+          docker run --rm --network none -u "$(id -u):$(id -g)" \
+            -v "$PWD/vraptor-site:/project:ro" -v "$PWD/public:/public" \
             ghcr.io/gohugoio/hugo@sha256:bd355c16cf540a47177e25ec832ab7588dc0d322b724e64987e5bbd880ba49ae \
             build --noBuildLock --panicOnWarning --destination /public
 

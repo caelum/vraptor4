@@ -17,8 +17,6 @@
 
 package br.com.caelum.vraptor.util;
 
-import com.thoughtworks.xstream.InitializationException;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -33,7 +31,7 @@ import javax.enterprise.inject.Vetoed;
 public final class StringUtils {
 
 	private StringUtils(){
-		throw new InitializationException("Not allowed to initialize");
+		throw new UnsupportedOperationException("Not allowed to initialize");
 	}
 	public static String decapitalize(String name) {
 		if (name.length() == 1) {

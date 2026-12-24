@@ -18,7 +18,6 @@ package br.com.caelum.vraptor.interceptor;
 
 import java.lang.reflect.Method;
 
-import com.thoughtworks.xstream.InitializationException;
 import org.hamcrest.BaseMatcher;
 import org.hamcrest.Description;
 import org.hamcrest.Matcher;
@@ -36,7 +35,7 @@ import br.com.caelum.vraptor.validator.SimpleMessage;
  */
 public final class VRaptorMatchers {
 	private VRaptorMatchers(){
-		throw new InitializationException("Not allowed to initialize");
+		throw new UnsupportedOperationException("Not allowed to initialize");
 	}
 	public static TypeSafeMatcher<ControllerMethod> controllerMethod(final Method method) {
 		return new TypeSafeMatcher<ControllerMethod>() {

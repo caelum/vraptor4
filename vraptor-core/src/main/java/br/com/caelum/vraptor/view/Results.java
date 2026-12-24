@@ -24,7 +24,6 @@ import br.com.caelum.vraptor.serialization.JSONPSerialization;
 import br.com.caelum.vraptor.serialization.JSONSerialization;
 import br.com.caelum.vraptor.serialization.RepresentationResult;
 import br.com.caelum.vraptor.serialization.XMLSerialization;
-import com.thoughtworks.xstream.InitializationException;
 
 /**
  * Some common results for most web based logics.
@@ -35,7 +34,7 @@ import com.thoughtworks.xstream.InitializationException;
 public final class Results {
 
 	private Results(){
-		throw new InitializationException("Not allowed to initialize");
+		throw new UnsupportedOperationException("Not allowed to initialize");
 	}
 	/**
 	 * Offers server side forward and include for web pages.<br>

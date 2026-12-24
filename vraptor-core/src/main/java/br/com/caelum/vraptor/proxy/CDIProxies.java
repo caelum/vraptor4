@@ -17,9 +17,8 @@ package br.com.caelum.vraptor.proxy;
 
 import javax.enterprise.inject.Vetoed;
 
-import com.thoughtworks.xstream.InitializationException;
 import org.jboss.weld.bean.proxy.ProxyObject;
-import org.jboss.weld.interceptor.util.proxy.TargetInstanceProxy;
+import org.jboss.weld.proxy.WeldClientProxy;
 
 /**
  * Utility class to work with CDI proxies, allowing us to get objects without weld proxies. At this time this
@@ -32,7 +31,7 @@ import org.jboss.weld.interceptor.util.proxy.TargetInstanceProxy;
 @Vetoed
 public final class CDIProxies {
 	private CDIProxies(){
-		throw new InitializationException("Not allowed to initialize");
+		throw new UnsupportedOperationException("Not allowed to initialize");
 	}
 
 	public static boolean isCDIProxy(Class<?> type) {
@@ -43,11 +42,10 @@ public final class CDIProxies {
 		return isCDIProxy(type) ? type.getSuperclass() : type;
 	}
 
-	@SuppressWarnings({ "unchecked", "rawtypes" })
+	@SuppressWarnings("unchecked")
 	public static <T> T unproxifyIfPossible(T source) {
-		if (source instanceof TargetInstanceProxy) {
-			TargetInstanceProxy<T> target = (TargetInstanceProxy) source;
-			return target.getTargetInstance();
+		if (source instanceof WeldClientProxy) {
+			return (T) ((WeldClientProxy) source).getMetadata().getContextualInstance();
 		}
 		return source;
 	}

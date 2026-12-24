@@ -77,6 +77,10 @@ public class ExceptionHandlerInterceptor implements Interceptor {
 			if (!(e.getCause() instanceof Exception) || !replay((Exception) e.getCause())) {
 				throw e;
 			}
+		} catch (RuntimeException e) {
+			if (!replay(e)) {
+				throw e;
+			}
 		}
 	}
 

@@ -69,6 +69,33 @@ public class ExecuteMethodExceptionHandlerInterceptorTest {
 	}
 
 	/**
+	 * Unchecked exceptions thrown by the controller aren't wrapped.
+	 */
+	@Test
+	public void withUncheckedException() {
+		final RuntimeException e = new IllegalStateException();
+		when(mapper.findByException(e)).thenReturn(mockRecorder);
+		doThrow(e).when(stack).next(method, instance);
+
+		interceptor.intercept(stack, method, instance);
+		verify(mockRecorder).replay(result);
+	}
+
+	@Test
+	public void whenNotFoundUncheckedException() {
+		final RuntimeException e = new IllegalStateException();
+		when(mapper.findByException(e)).thenReturn(null);
+		doThrow(e).when(stack).next(method, instance);
+
+		try {
+			interceptor.intercept(stack, method, instance);
+			fail("Should throw the original exception");
+		} catch (IllegalStateException e2) {
+			assertEquals(e, e2);
+		}
+	}
+
+	/**
 	 * Test when the exception is not found, so vraptor needs only rethrows the
 	 * exception.
 	 */

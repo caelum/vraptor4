@@ -26,9 +26,9 @@ public class Cliente {
 }
 ~~~
 
-Ao injetar os dados da requisição na classe, o VRaptor irá usar o conversor `LongConverter` para o campo `id` e o conversor `PrimitiveIntegerConverter` para o campo `idade`. Neste caso, o atributo `id` receberá o valor `10`, e o campo `idade` receberá o valor `0`, pois o parametro recebido é `null`.
+Ao injetar os dados da requisição na classe, o VRaptor irá usar o conversor `LongConverter` para o campo `id` e o conversor `PrimitiveIntConverter` para o campo `idade`. Neste caso, o atributo `id` receberá o valor `10`, e o campo `idade` receberá o valor `0`, pois o parametro recebido é `null`.
 
-Você pode obter a lista completa dos conversores padrão do vraptor <a href="http://www.vraptor.org/javadoc/br/com/caelum/vraptor/converter/package-frame.html">aqui</a>.
+Você pode obter a lista completa dos conversores padrão do vraptor <a href="/javadoc/br/com/caelum/vraptor/converter/package-summary.html">aqui</a>.
 
 ## BigDecimal, Double e Float localizados
 
@@ -49,11 +49,11 @@ Quando o VRaptor tenta converter um objeto, e ocorrer algum erro, é retornada p
 ~~~ 
 #!properties
 is_not_a_valid_number = {0} não é um número válido.
-is_not_a_valid_integer = {0} não é um inteiro válido.
 is_not_a_valid_character = {0} não é um caracter válido.
 is_not_a_valid_enum_value = {0} não é uma opção válida.
 is_not_a_valid_date = {0} não é uma data válida.
 is_not_a_valid_boolean = {0} não é um valor boolean válido.
+# usadas pelos plugins vraptor-jodatime e vraptor-java8
 is_not_a_valid_time = {0} não é um horário válido.
 is_not_a_valid_datetime = {0} não é uma data e horário válidos.
 ~~~ 
@@ -61,7 +61,7 @@ is_not_a_valid_datetime = {0} não é uma data e horário válidos.
 
 ## Definindo a localização (Locale) da aplicação
 
-A localização dos componentes pode ser alterada utilizando a seguinte configuração no web.xml:
+Os conversores usam a localização da requisição, que vem do idioma do navegador. Para usar a mesma localização para todos os usuários, utilize a seguinte configuração no web.xml:
 
 ~~~ 
 #!xml
@@ -71,7 +71,7 @@ A localização dos componentes pode ser alterada utilizando a seguinte configur
 </context-param>
 ~~~ 
 
-Ou vocẽ pode iniciar o servidor de aplicações ou servlet container com o parâmetro:
+Se não houver uma localização no web.xml e o navegador não enviar nenhuma, os conversores usam a localização padrão da JVM. Você pode alterá-la iniciando o servidor de aplicações ou servlet container com o parâmetro:
 
 ~~~
 -Duser.language=pt -Duser.region=BR
@@ -105,10 +105,12 @@ Por fim, lembre-se de dizer se seu conversor pode ser instanciado em um escopo d
 public class LongConverter implements Converter<Long> { ... }
 ~~~ 
 
-A seguir, a implementação de `LongConverter` mostra como tudo isso pode ser utilizado de maneira bem simples:
+A seguir, a implementação de `LongConverter` mostra como tudo isso pode ser utilizado de maneira bem simples. Como o VRaptor já possui um conversor para `Long`, o seu também precisa de `@Alternative` e de uma `@Priority` maior, senão será ignorado. Essas duas anotações não são necessárias para os tipos que não possuem conversor, como as suas próprias classes.
 
 ~~~ 
 #!java
+@Alternative
+@Priority(Interceptor.Priority.APPLICATION)
 @Convert(Long.class)
 @ApplicationScoped
 public class LongConverter implements Converter<Long> {
@@ -121,7 +123,7 @@ public class LongConverter implements Converter<Long> {
 		try {
 			return Long.valueOf(value);
 		} catch (NumberFormatException e) {
-			throw new ConversionException(new ConversionMessage("is_not_a_valid_integer", value));
+			throw new ConversionException(new ConversionMessage("is_not_a_valid_number", value));
 		}
 	}
 }
@@ -142,7 +144,7 @@ public class PaisConverter implements Converter<Pais> {
 	public Pais convert(String value, Class<? extends Pais> type) {
 		Pais pais = new Pais();
 		if (!isNullOrEmpty(value)) {
-			pais.setNome(value)
+			pais.setNome(value);
 		}
 
 		return pais;
@@ -159,6 +161,18 @@ Você pode sobrescrever qualquer converter já existente no VRaptor. Para isso b
 @Specializes
 @Convert(BigDecimal.class)
 public class MeuBigDecimalConverter extends BigDecimalConverter {
+
+	/**
+	 * @deprecated CDI eyes only
+	 */
+	protected MeuBigDecimalConverter() {
+		this(null);
+	}
+
+	@Inject
+	public MeuBigDecimalConverter(Locale locale) {
+		super(locale);
+	}
 
 	@Override
 	public BigDecimal convert(String value, Class<? extends BigDecimal> type) {
@@ -189,13 +203,36 @@ Por padrão todo `Converter` do VRaptor tem prioridade `LIBRARY_BEFORE`.
 
 ## Sobrescrevendo conversores de JSON e XML customizados
 
-Você ainda pode customizar o pattern de uma `Date` implementando um `CustomDateGsonConverter` e sobrescrevendo o método `getFormat()`:
+Você ainda pode customizar o pattern de uma `Date` implementando um `CustomDateGsonConverter` e sobrescrevendo o método `getFormat()`. Sua classe precisa repetir as interfaces do `DateGsonConverter`, pois é por elas que o VRaptor descobre o tipo a ser convertido:
 
 ~~~
 #!java
 @Specializes
-public class CustomDateGsonConverter extends DateGsonConverter {
-    @Override
-    protected DateFormat getFormat() { return //qualquer formato customizado }
+@Alternative
+@Priority(Interceptor.Priority.LIBRARY_BEFORE)
+public class CustomDateGsonConverter extends DateGsonConverter
+		implements JsonSerializer<Date>, JsonDeserializer<Date> {
+
+	@Override
+	protected DateFormat getFormat() {
+		return //qualquer formato customizado
+	}
 }
 ~~~
+
+Para converter seus próprios tipos, implemente `JsonSerializer` ou `JsonDeserializer` do Gson, ou um conversor do XStream. O VRaptor vai encontrar e usar a sua classe:
+
+~~~
+#!java
+@Alternative
+@Priority(Interceptor.Priority.APPLICATION)
+public class DinheiroSerializer implements JsonSerializer<Dinheiro> {
+
+	@Override
+	public JsonElement serialize(Dinheiro dinheiro, Type type, JsonSerializationContext context) {
+		return new JsonPrimitive(dinheiro.getValor());
+	}
+}
+~~~
+
+**Atenção**: todos esses conversores funcionam juntos com o Weld 2.1. Com o Weld 2.2.1 até o 3.0.3, o VRaptor usa apenas uma classe para cada uma dessas interfaces, a de maior prioridade. Neste exemplo, as datas deixariam de ser escritas com o `DateGsonConverter`.

@@ -54,6 +54,6 @@ Por default o VRaptor utiliza páginas JSPs. Basta criar uma jsp e incluir as di
 </html:view>
 ~~~
 
-Você pode encontrar mais documentação sobre todos componentes e exemplos visitando a <a href="http://doc-tagrialib.jslsolucoes.com/">documentação</a>.
+Você pode encontrar mais documentação sobre todos componentes e exemplos visitando o <a href="https://github.com/jslsolucoes/tagria">projeto Tagria</a>.
 
 Aproveite.

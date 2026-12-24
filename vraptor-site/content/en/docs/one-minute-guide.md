@@ -25,7 +25,7 @@ public class ClientsController {
 	}
 
 	public List<Client> list() {
-		return dao.listAll():
+		return dao.listAll();
 	}
 
 	public Client view(Long id) {
@@ -89,7 +89,7 @@ public class Client {
 		this.name = name;
 	}
 
-	public Client setAddress(String address) {
+	public void setAddress(String address) {
 		this.address = address;
 	}
 }
@@ -127,7 +127,7 @@ The return of your controller's methods will automatically be exported to the vi
 ~~~
 #!java
 public List<Client> list() {
-	return dao.listAll():
+	return dao.listAll();
 }
 ~~~
 
@@ -148,13 +148,13 @@ Please note how API independent this class is. Code is also extremely simple and
 
 | | |
 |---|---|
-| /client/form         |  invokes form() |
-| /client/add          |  invokes add(client) populating the client object with request parameters |
+| /clients/form        |  invokes form() |
+| /clients/add         |  invokes add(client) populating the client object with request parameters |
 | /clients/list        |  invokes list() and return ${clientList} to the JSP |
 | /clients/view?id=3   |  invokes view(3l) and return ${client} to the JSP |
 {.content-table}
 
-Later, you will learn how simple it is to change the URI from `/clients/view?id=3` to `/clients/view/3`, making it more friendly and elegant. In addition, there are alternatives like `vraptor-routes` that allows setting your routes in a `properties` file. If you want, you can read more about this supplement in our [plugins page](www.vraptor.org/en/docs/plugins/#vraptor-routes).
+Later, you will learn how simple it is to change the URI from `/clients/view?id=3` to `/clients/view/3`, making it more friendly and elegant. In addition, there are alternatives like `vraptor-routes` that allows setting your routes in a `properties` file. If you want, you can read more about this supplement in our [plugins page](/en/docs/plugins/#vraptor-routes).
 
 VRaptor will also be able to inject the `ClientDao` on the controller. You are good to go! Learn more about at the [10 minute guide](/en/docs/ten-minute-guide).
 
@@ -162,7 +162,7 @@ VRaptor will also be able to inject the `ClientDao` on the controller. You are g
 
 While studying VRaptor, should you have any doubts please visit our <a href="http://groups.google.com/group/caelum-vraptor-en">discussion list</a>.
 
-You can see all this and many other features in a practical way in our sample project, the <a href="https://github.com/caelum/vraptor4/tree/master/vraptor-musicjungle"> vraptor-music-jungle </a>
+You can see all this and many other features in a practical way in our sample project, the <a href="https://github.com/caelum/vraptor4/tree/vraptor-parent-{{< version "vraptor" >}}/vraptor-musicjungle"> vraptor-music-jungle </a>
 
 ## Next steps
 

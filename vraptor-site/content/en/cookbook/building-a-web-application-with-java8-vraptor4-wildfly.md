@@ -10,7 +10,7 @@ Some months ago Java 8 was lauched, with new features and APIs. And some weeks b
 
 VRaptor 4 was complete refactored to support CDI built-in, and now are compatible to use Java EE 7 resources.
 
-In this post I will explain how building a VRaptor 4 Application, used new features of Java 8 and running on the WildFly 8, the new Application Server built by JBoss that implements Java EE 7. The database used by this article will be HSQLDB, available out of box by Wildfly.
+In this post I will explain how building a VRaptor 4 Application, used new features of Java 8 and running on the WildFly 8, the new Application Server built by JBoss that implements Java EE 7. The database used by this article will be H2, available out of box by Wildfly.
 
 The complete application code is available [here](http://github.com/rsaraiva/v4_wildfly_jta).
 
@@ -36,7 +36,7 @@ To start, create a maven web project using your favorite IDE. Open the Maven con
         <dependency>
             <groupId>br.com.caelum</groupId>
             <artifactId>vraptor</artifactId>
-            <version>4.0.0.Final</version>
+            <version>{{< version "vraptor" >}}</version>
         </dependency>
         <dependency>
             <groupId>br.com.caelum.vraptor</groupId>
@@ -215,7 +215,7 @@ In the end, we must create a jsp with a events list and the register form.
                 <tr>
                     <td>${item.id}</td>
                     <td>${item.description}</td>
-                    <td>${item.formattedDate}</td>
+                    <td>${item.date}</td>
                 </tr>
             </c:forEach>
         </table>
@@ -231,5 +231,5 @@ In the end, we must create a jsp with a events list and the register form.
 </html>
 ~~~
 
-Cookbook originally posted at [rsaraiva.com](http://rsaraiva.com)
+Cookbook originally posted at rsaraiva.com
 

@@ -6,7 +6,7 @@ title: Using @ConversationScoped on VRaptor 4
 
 VRaptor in its 4th version uses CDI 1.1. And one of the things to be considered when using CDI is the scope of your managed objects. We should always choose carefully the bean scope, since using a `@RequestScoped` where an `@ApplicationScoped` is required can be a disaster.
 
-A very useful CDI scope is `@ConversationScoped`, that allows us a greater and more flexible control according to our needs. The application presented in this tutorial is available on GitHub [ScoreCDI] (https://github.com/angeliski/ScoreCDI) in portuguese.
+A very useful CDI scope is `@ConversationScoped`, that allows us a greater and more flexible control according to our needs. The application presented in this tutorial is available on GitHub [ScoreCDI](https://github.com/angeliski/ScoreCDI) in portuguese.
 
 
 Take a look at the controller below:
@@ -161,4 +161,4 @@ public void end() {
 }
 ~~~
 
-It's worth noting that if you don't finish the conversation, it won't remain in memory for more than two minutes, which is the standard time. This ensures that, different from `@SessionScoped`, resources will be released earlier if the application does not shutdown the state of that object. The timeout can be set through `setTimeout` method if you need, but it's usually not necessary.
+It's worth noting that if you don't finish the conversation, it won't remain in memory for more than ten minutes without requests, which is the standard time. This ensures that, different from `@SessionScoped`, resources will be released earlier if the application does not shutdown the state of that object. The timeout can be set through `setTimeout` method if you need, but it's usually not necessary.

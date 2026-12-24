@@ -56,6 +56,6 @@ By default, VRaptor does forwards to JSPs pages. Now just create an jsp and incl
 </html:view>
 ~~~
 
-You can found much more documentation about all components and examples visiting <a href="http://doc-tagrialib.jslsolucoes.com/">documentation</a>.
+You can found much more documentation about all components and examples visiting <a href="https://github.com/jslsolucoes/tagria">Tagria project</a>.
 
 Enjoy.

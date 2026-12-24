@@ -133,7 +133,7 @@ public class ProductsController {
 }
 ~~~
 
-The form jsp will be placed at `/WEB-INF/jsp/products/form.jsp`, and can be accessed through the URI `/produtos/form`:
+The form jsp will be placed at `/WEB-INF/jsp/products/form.jsp`, and can be accessed through the URI `/products/form`:
 
 ~~~
 #!jsp
@@ -259,7 +259,7 @@ public class ShoppingCart implements Serializable{
 	}
 
 	public void addItem(Product item) {
-		itens.add(item);
+		items.add(item);
 	}
 }
 ~~~
@@ -354,15 +354,25 @@ Now, if we wanted to translate our application to Portuguese, all we need to do 
 
 ~~~
 #!jsp
-userName.field = User name
-password.field = Password
+userName.field = Nome de usuário
+password.field = Senha
 ~~~
 
-The keys are the same, of course, but the values change accordingly to the language. Then, you can use those messages on your JSP by using the formatting JSTL:
+The keys are the same, of course, but the values change accordingly to the language. Then, you can use those messages on your JSP by using the formatting JSTL. First, tell JSTL the name of the file in your `web.xml`:
+
+~~~
+#!xml
+<context-param>
+	<param-name>javax.servlet.jsp.jstl.fmt.localizationContext</param-name>
+	<param-value>messages</param-value>
+</context-param>
+~~~
+
+And then use the messages:
 
 ~~~
 #!jsp
-<!%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
 <html>
 	<body>
 		<fmt:message key="userName.field"/>
@@ -382,4 +392,4 @@ Continue exploring the other sections of this documentation and <a href="/en/coo
 
 While studying VRaptor, should you have any doubts please visit our <a href="http://groups.google.com/group/caelum-vraptor-en">discussion list</a>.
 
-You can see all this and many other features in a practical way in our sample project, the <a href="https://github.com/caelum/vraptor4/tree/master/vraptor-musicjungle"> vraptor-music-jungle </a> 
+You can see all this and many other features in a practical way in our sample project, the <a href="https://github.com/caelum/vraptor4/tree/vraptor-parent-{{< version "vraptor" >}}/vraptor-musicjungle"> vraptor-music-jungle </a> 

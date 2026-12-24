@@ -10,13 +10,13 @@ You can, for example, deactivate the e-mail service in the development environme
 
 ## How to configure
 
-There are 3 ways to configure your environment. The first way is adding the lines below in your `web.xml`. As example, you can configure the environment name as `PRODUCTION`:
+There are 3 ways to configure your environment. The first way is adding the lines below in your `web.xml`. As example, you can configure the environment name as `production`:
 
 ~~~
 #!xml
 <context-param>
 	<param-name>br.com.caelum.vraptor.environment</param-name>
-	<param-value>PRODUCTION</param-value>
+	<param-value>production</param-value>
 </context-param>
 ~~~ 
 
@@ -24,7 +24,7 @@ The second way is adding a JVM property. For this you can start your Application
 
 ~~~
 #!properties
--Dbr.com.caelum.vraptor.environment=PRODUCTION
+-Dbr.com.caelum.vraptor.environment=production
 ~~~
 
 And the third option is setting an environment variable under your Operating System, simple adding the `VRAPTOR_ENV` variable.
@@ -32,20 +32,20 @@ And the third option is setting an environment variable under your Operating Sys
 Windows example:
 
 ~~~ 
-set VRAPTOR_ENV=PRODUCTION
+set VRAPTOR_ENV=production
 ~~~ 
 
 Unix example:
 
 ~~~ 
-export VRAPTOR_ENV=PRODUCTION
+export VRAPTOR_ENV=production
 ~~~ 
 
 **Note:** The environment variable of Operating System have more priority than JVM properties, that have more priority than `web.xml` configuration. So, as example, if your application uses both `web.xml` and JVM properties, the configuration over `web.xml` will ignored.
 
 ## Setting an environment properties
 
-You only need to create a properties file with the name of your environment in your classpath. As example, to set the properties for `PRODUCTION` environment you only need to create a file called `production.properties` like this:
+You only need to create a properties file with the name of your environment in your classpath. As example, to set the properties for `production` environment you only need to create a file called `production.properties` like this:
 
 ~~~ 
 #!properties
@@ -75,7 +75,7 @@ If the key doesn't exists in properties file, get method will throw a NoSuchElem
 
 ## Getting environment properties in your code
 
-There are two methods to get the properties: `get` and `getOrDefault`. The first method returns the property value if the value exists, or an `MissingResourceException` if not found. And with `getOrDefault` you can return a default value if the key is not found. Take a look in the code below:
+There are two ways to get the properties: `get(key)` and `get(key, defaultValue)`. The first returns the property value if the value exists, or throws a `NoSuchElementException` if not found. And with the second you can return a default value if the key is not found. Take a look in the code below:
 
 ~~~ 
 #!java
@@ -109,13 +109,13 @@ public class MyController {
 }
 ~~~ 
 
-In the code above, `environment.get("email")` we will get the property `email`. But if this property is not always present, we can use the `getOrDefault` method to return a default value.
+In the code above, `environment.get("email")` we will get the property `email`. But if this property is not always present, we can pass a default value as the second argument.
 
 ~~~ 
 #!java
 public void sendMail(String email) {
 		if(environment.isDevelopment()) {
-			sender.sendMailTo(environment.getOrDefault("email"), "noreply@vraptor.org");
+			sender.sendMailTo(environment.get("email", "noreply@vraptor.org"));
 		} else {
 			sender.sendMailTo(email);
 		}
@@ -165,7 +165,7 @@ public class MyController {
 }
 ~~~ 
 
-If your environment is `DEVELOPMENT`, the value for key `email` will be loaded using `development.properties`. And if your environment is `PRODUCTION` the value will be loaded from `production.properties`. This feature allow you to keep away from conditional statements like: `if (environment.isDevelopment ()) {...}` in your code.
+If your environment is `development`, the value for key `email` will be loaded using `development.properties`. And if your environment is `production` the value will be loaded from `production.properties`. This feature allow you to keep away from conditional statements like: `if (environment.isDevelopment ()) {...}` in your code.
 
 And if the field name is the same from the key, you can use only the `@Property` annotation without define a value, like this:
 

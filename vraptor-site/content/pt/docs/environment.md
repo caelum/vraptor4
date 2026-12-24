@@ -10,13 +10,13 @@ Você pode, por exemplo, desativar o envio de e-mails no ambiente de desenvolvim
 
 ## Configuração
 
-Há várias formas de configurar o environment. A primeira opção é adicionando as linhas abaixo no seu `web.xml` para, por exemplo, configurar o nome do environment para PRODUCTION:
+Há várias formas de configurar o environment. A primeira opção é adicionando as linhas abaixo no seu `web.xml` para, por exemplo, configurar o nome do environment para `production`:
 
 ~~~
 #!xml
 <context-param>
 	<param-name>br.com.caelum.vraptor.environment</param-name>
-	<param-value>PRODUCTION</param-value>
+	<param-value>production</param-value>
 </context-param>
 ~~~ 
 
@@ -24,7 +24,7 @@ A segunda opção é configurar uma propriedade na JVM. Para isso, basta iniciar
 
 ~~~
 #!properties
--Dbr.com.caelum.vraptor.environment=PRODUCTION
+-Dbr.com.caelum.vraptor.environment=production
 ~~~
 
 A terceira opção permite configurarmos o nome do environment usando as variáveis de ambiente do sistema operacional, bastando adicionar a variável `VRAPTOR_ENV`.
@@ -33,13 +33,13 @@ A terceira opção permite configurarmos o nome do environment usando as variáv
 Exemplo no windows:
 
 ~~~ 
-set VRAPTOR_ENV=PRODUCTION
+set VRAPTOR_ENV=production
 ~~~ 
 
 Exemplo no unix:
 
 ~~~ 
-export VRAPTOR_ENV=PRODUCTION
+export VRAPTOR_ENV=production
 ~~~ 
 
 **Nota:** A configuração usando variáveis do sistema operacional possui maior prioridade sobre a configuração de propriedades da JVM, que possui maior prioridade sobre a configuração no `web.xml`.
@@ -76,7 +76,7 @@ Se a chave não existir no arquivo de propriedades, o método get irá lançar u
 
 ## Acessando propriedades de ambiente no seu código
 
-Há dois métodos para acessar as propriedades de ambiente via código: `get` e `getOrDefault`. O método `get` retorna o valor da propriedade ou uma `MissingResourceException` se a propriedade não for encontrada. Já o método `getOrDefault` retorna o valor da propriedade, ou um valor padrão caso não encontrada.
+Há duas formas de acessar as propriedades de ambiente via código: `get(chave)` e `get(chave, valorPadrao)`. A primeira retorna o valor da propriedade ou lança uma `NoSuchElementException` se a propriedade não for encontrada. Já a segunda retorna o valor da propriedade, ou um valor padrão caso não encontrada.
 
 ~~~ 
 #!java
@@ -110,13 +110,13 @@ public class MeuController {
 }
 ~~~ 
 
-No código acima, `environment.get("email")` irá retornar o valor da propriedade `email`. Porém caso a propriedade não existir em todos os ambientes, você pode usar o método `getOrDefault` para retornar um valor padrão.
+No código acima, `environment.get("email")` irá retornar o valor da propriedade `email`. Porém caso a propriedade não existir em todos os ambientes, você pode passar um valor padrão no segundo argumento.
 
 ~~~
 #!java
 public void sendMail(String email) {
 	if(environment.isDevelopment()) {
-		sender.sendMailTo(environment.getOrDefault("email"), "noreply@vraptor.org");
+		sender.sendMailTo(environment.get("email", "noreply@vraptor.org"));
 	} else {
 		sender.sendMailTo(email);
 	}
@@ -166,7 +166,7 @@ public class MeuController {
 }
 ~~~ 
 
-Neste caso, se o seu environment estiver com valor `DEVELOPMENT`, vai injetar o valor que corresponde a chave *email* do arquivo `development.properties`, se estiver com `PRODUCTION` do `production.properties` e assim por diante. Dessa forma você não precisa dos ifs como: `if(environment.isDevelopment()) {...}` em seu código.
+Neste caso, se o seu environment estiver com valor `development`, vai injetar o valor que corresponde a chave *email* do arquivo `development.properties`, se estiver com `production` do `production.properties` e assim por diante. Dessa forma você não precisa dos ifs como: `if(environment.isDevelopment()) {...}` em seu código.
 
 Outra facilidade, é que se o nome da chave for o mesmo nome do field injetado, como em nosso caso com a chave *email*, você pode deixar apenas o `@Property` que o nome será inferido. Seu controller ficaria assim:
 

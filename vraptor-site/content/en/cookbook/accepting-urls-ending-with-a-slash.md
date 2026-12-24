@@ -41,6 +41,8 @@ import javax.inject.Inject;
 import javax.servlet.FilterChain;
 
 import br.com.caelum.vraptor.Result;
+import br.com.caelum.vraptor.controller.DefaultControllerNotFoundHandler;
+import br.com.caelum.vraptor.controller.HttpMethod;
 import br.com.caelum.vraptor.events.ControllerNotFound;
 import br.com.caelum.vraptor.http.MutableRequest;
 import br.com.caelum.vraptor.http.MutableResponse;

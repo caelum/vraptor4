@@ -120,19 +120,19 @@ In your test you can do something like:
 ~~~
 #!java
 @Test
-public void shouldSerializePerson() {
+public void shouldSerializePerson() throws Exception {
 	Person person = new Person();
 	person.setName("Renan Montenegro");
 	
 	controller.serialize(person);
 	
-	Assert.assertEquals("{\"person\": {\"name\": \"Renan Montenegro\"}}", result.serializedResult());
+	Assert.assertEquals("{\"person\":{\"name\":\"Renan Montenegro\"}}", result.serializedResult());
 }
 ~~~
 
 ## MockValidator
 
-The `MockValidator` will execute the validation accumulating possible errors. To retrieve them you can use the method `getErrors()` as you can see in the example:
+The `MockValidator` accumulates the errors that you add, for example with `addIf`, but its `validate` method doesn't execute Bean Validation. To retrieve them you can use the method `getErrors()` as you can see in the example:
 
 ~~~
 #!java

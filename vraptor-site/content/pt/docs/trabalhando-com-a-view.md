@@ -59,6 +59,19 @@ Este método acima renderizará a view `/WEB-INF/jsp/clients/list.jsp`. No entan
 #!java
 @Specializes
 public class FreemarkerPathResolver extends DefaultPathResolver {
+
+	/**
+	 * @deprecated CDI eyes only
+	 */
+	protected FreemarkerPathResolver() {
+		this(null);
+	}
+
+	@Inject
+	public FreemarkerPathResolver(FormatResolver resolver) {
+		super(resolver);
+	}
+
 	protected String getPrefix() {
 		return "/WEB-INF/freemarker/";
 	}
@@ -69,7 +82,7 @@ public class FreemarkerPathResolver extends DefaultPathResolver {
 }
 ~~~ 
 
-Desse jeito, a lógica irá renderizar a view `/WEB-INF/freemarker/clients/list.ftl`. Se, ainda assim, isso não for o suficiente, você pode implementar a interface `PathResolver` e fazer qualquer convenção que você queira, não esquecendo de anotar a classe com `@Specializes`.
+Desse jeito, a lógica irá renderizar a view `/WEB-INF/freemarker/clients/list.ftl`. Se, ainda assim, isso não for o suficiente, você pode implementar a interface `PathResolver` e fazer qualquer convenção que você queira, não esquecendo de anotar a classe com `@Alternative` e `@Priority(Interceptor.Priority.APPLICATION)`.
 
 ## View
 
@@ -114,8 +127,8 @@ Alguns redirecionamentos são bastante utilizados, então foram criados atalhos 
 
 | | |
 |---|---|
-| result.forwardTo("/some/uri") | result.use(page()).forward("/some/uri");
-| result.redirectTo("/some/uri") | result.use(page()).redirect("/some/uri)
+| result.forwardTo("/some/uri") | result.use(page()).forwardTo("/some/uri");
+| result.redirectTo("/some/uri") | result.use(page()).redirectTo("/some/uri");
 | result.permanentlyRedirectTo("/some/uri") | result.use(status()).movedPermanentlyTo("/some/uri");
 | result.forwardTo(ClientController.class).list() | result.use(logic()).forwardTo(ClientController.class).list();
 | result.redirectTo(ClientController.class).list() | result.use(logic()).redirectTo(ClientController.class).list();
@@ -167,9 +180,9 @@ lista.jsp:
 
 ## Accepts e o parâmetro _format
 
-Muitas vezes, precisamos renderizar formatos diferentes para uma mesma lógica. Por exemplo queremos retornar um JSON, em vez de um HTML. Para fazer isso, podemos definir o Header Accepts da requisição para que aceite o tipo desejado, ou colocar um parâmetro `_format` na requisição.
+Muitas vezes, precisamos renderizar formatos diferentes para uma mesma lógica. Por exemplo queremos retornar um JSON, em vez de um HTML. Para fazer isso, podemos definir o Header Accept da requisição para que aceite o tipo desejado, ou colocar um parâmetro `_format` na requisição.
 
-Se o formato for JSON, a view renderizada por padrão será: `/WEB-INF/jsp/{controller}/{logic}.json.jsp`, ou seja, em geral será renderizada a view: `/WEB-INF/jsp/{controller}/{logic}.{formato}.jsp`. Se o formato for HTML você não precisa colocá-lo no nome do arquivo. O parâmetro `_format` tem prioridade sobre o header Accepts.
+Se o formato for JSON, a view renderizada por padrão será: `/WEB-INF/jsp/{controller}/{logic}.json.jsp`, ou seja, em geral será renderizada a view: `/WEB-INF/jsp/{controller}/{logic}.{formato}.jsp`. Se o formato for HTML você não precisa colocá-lo no nome do arquivo. O parâmetro `_format` tem prioridade sobre o header Accept.
 
 ## Ajax: construindo na view
 
@@ -177,7 +190,7 @@ Para devolver um JSON na sua view, basta que sua lógica disponibilize o objeto 
 
 ~~~ 
 #!javascript
-{ nome: '${client.name}', id: '${client.id}' }
+{ "nome": "${client.name}", "id": "${client.id}" }
 ~~~ 
 
 E na lógica:
@@ -255,7 +268,7 @@ Vai resultar em algo parecido com:
 #!javascript
 {"cliente": {
     "nome": "Joao",
-    "endereco" {
+    "endereco": {
         "rua": "Vergueiro"
     }
 }}
@@ -321,7 +334,7 @@ Agora suponha que você criou um método no seu controlador que possui o seguint
 
 ~~~ 
 #!java
-@Get{"/clientes"}
+@Get("/clientes")
 public void clientes() {
 	List<Cliente> clientes = repositorioDeClientes.getAll();
 	result.use(json()).from(clientes).serialize();	
@@ -332,13 +345,13 @@ Até agora não há problema algum. Porém, caso seja necessário disponibilizar
 
 ~~~
 #!java
-@Get{"/{versaoParam}/clientes"}
+@Get("/{versaoParam}/clientes")
 public void clientes(String versaoParam) {
     double versao = Double.parseDouble(versaoParam);
     if (versao == 2.0) {
-		result.use(json()).from(repositorioDeClientes.getAll()).serialize();
-	} else {
 		result.use(json()).from(repositorioDeClientes.getAllFromV2()).serialize();
+	} else {
+		result.use(json()).from(repositorioDeClientes.getAll()).serialize();
 	}
 }
 ~~~
@@ -362,7 +375,7 @@ Dessa forma o método do controlador agora pode ser reescrito da seguinte forma:
 
 ~~~
 #!java
-@Get{"/{versaoParam}/clientes"}
+@Get("/{versaoParam}/clientes")
 public void clientes(String versaoParam) {
     double versao = Double.parseDouble(versaoParam);
     List<Cliente> clientes = repositorioDeClientes.getAll();
@@ -379,8 +392,21 @@ A implementação para serialização de XML padrão é baseada no XStream, ent�
 @Specializes
 public class CustomXStreamBuilder extends XStreamBuilderImpl {
 
+	/**
+	 * @deprecated CDI eyes only
+	 */
+	protected CustomXStreamBuilder() {
+		this(null, null, null, null);
+	}
+
+	@Inject
+	public CustomXStreamBuilder(XStreamConverters converters, TypeNameExtractor extractor,
+			Serializee serializee, ReflectionProvider reflectionProvider) {
+		super(converters, extractor, serializee, reflectionProvider);
+	}
+
 	@Override
-	protected XStream xmlInstance() {
+	public XStream xmlInstance() {
 		XStream xStream = super.xmlInstance();
 		//suas configurações ao XStream aqui
 		return xStream;
@@ -572,7 +598,7 @@ Dessa forma o resultado seria:
 ~~~ 
 
 
-Ou você pode também usar o <a href="/pt/docs/environment">Environment</a> para definir a indentação padrão conforme o ambiente. Neste caso você pode definir que no ambiente `DEVELOPMENT` a indentação será ativada, e no ambiente `PRODUCTION` será desativada.
+Ou você pode também usar o <a href="/pt/docs/environment">Environment</a> para definir a indentação padrão conforme o ambiente. Neste caso você pode definir que no ambiente `development` a indentação será ativada, e no ambiente `production` será desativada.
 
 `development.properties`:
 

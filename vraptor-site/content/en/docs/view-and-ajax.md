@@ -59,6 +59,19 @@ The method above will render the view `/WEB-INF/jsp/clients/list.jsp`. However, 
 #!java
 @Specializes
 public class FreemarkerPathResolver extends DefaultPathResolver {
+
+	/**
+	 * @deprecated CDI eyes only
+	 */
+	protected FreemarkerPathResolver() {
+		this(null);
+	}
+
+	@Inject
+	public FreemarkerPathResolver(FormatResolver resolver) {
+		super(resolver);
+	}
+
 	protected String getPrefix() {
 		return "/WEB-INF/freemarker/";
 	}
@@ -69,7 +82,7 @@ public class FreemarkerPathResolver extends DefaultPathResolver {
 }
 ~~~ 
 
-Thus the logic will render the view `/WEB-INF/freemarker/clients/list.ftl`. If you want more customization, you can implement the `PathResolver` interface. Remember that you need to annotate your implementation with `@Specializes` annotation.
+Thus the logic will render the view `/WEB-INF/freemarker/clients/list.ftl`. If you want more customization, you can implement the `PathResolver` interface. Remember that you need to annotate your implementation with `@Alternative` and `@Priority(Interceptor.Priority.APPLICATION)`.
 
 ## View
 
@@ -113,8 +126,8 @@ Some redirects are often used, so were created shortcuts for them. The available
 
 | | |
 |---|---|
-| result.forwardTo("/some/uri") | result.use(page()).forward("/some/uri");
-| result.redirectTo("/some/uri") | result.use(page()).redirect("/some/uri)
+| result.forwardTo("/some/uri") | result.use(page()).forwardTo("/some/uri");
+| result.redirectTo("/some/uri") | result.use(page()).redirectTo("/some/uri");
 | result.permanentlyRedirectTo("/some/uri") | result.use(status()).movedPermanentlyTo("/some/uri");
 | result.forwardTo(ClientsController.class).list() | result.use(logic()).forwardTo(ClientsController.class).list();
 | result.redirectTo(ClientsController.class).list() | result.use(logic()).redirectTo(ClientsController.class).list();
@@ -166,9 +179,9 @@ list.jsp:
 
 ## Accepts and the _format parameter
 
-Many times, we need render different formats to the same logic. For example, we want return JSON instead of HTML. To do this, we can define the Header Accepts of request to accept the desired type, or put a `_format` parameter in the request.
+Many times, we need render different formats to the same logic. For example, we want return JSON instead of HTML. To do this, we can define the Header Accept of request to accept the desired type, or put a `_format` parameter in the request.
 
-If it's a JSON format, the view rendered by default will be: `/WEB-INF/jsp/{controller}/{logic}.json.jsp`, in other words, in general will be render the view: `/WEB-INF/jsp/{controller}/{logic}.{format}.jsp`. If the format is HTML you don't need put it in the filename. The `_format` parameter has priority over the header Accepts.
+If it's a JSON format, the view rendered by default will be: `/WEB-INF/jsp/{controller}/{logic}.json.jsp`, in other words, in general will be render the view: `/WEB-INF/jsp/{controller}/{logic}.{format}.jsp`. If the format is HTML you don't need put it in the filename. The `_format` parameter has priority over the header Accept.
 
 ## Ajax: building in view
 
@@ -177,7 +190,7 @@ As example, your `/WEB-INF/jsp/clients/load.json.jsp`:
 
 ~~~ 
 #!javascript
-{ name: '${client.name}', id: '${client.id}' }
+{ "name": "${client.name}", "id": "${client.id}" }
 ~~~ 
 
 And the logic:
@@ -255,7 +268,7 @@ Will result something like:
 #!javascript
 {"client": {
     "name": "John",
-    "address" {
+    "address": {
         "street": "Vergueiro"
     }
 }}
@@ -323,7 +336,7 @@ Now suppose you've created a controller's method as follows:
 
 ~~~ 
 #!java
-@Get{"/customers"}
+@Get("/customers")
 public void customers() {
 	List<Customer> customers = customersRepository.getAll();
 	result.use(json()).from(customers).serialize();	
@@ -335,13 +348,13 @@ How could we solve it? We could write a new class named as CustomerV2 with new a
 
 ~~~
 #!java
-@Get{"/{versionParameter}/customers"}
+@Get("/{versionParameter}/customers")
 public void customers(String versionParameter) {
     double version = Double.parseDouble(versionParameter);
     if (version == 2.0) {
-		result.use(json()).from(customersRepository.getAll()).serialize();
-	} else {
 		result.use(json()).from(customersRepository.getAllFromV2()).serialize();
+	} else {
+		result.use(json()).from(customersRepository.getAll()).serialize();
 	}
 }
 ~~~
@@ -365,7 +378,7 @@ Now, the our method could be rewritten as follows:
 
 ~~~
 #!java
-@Get{"/{versionParameter}/customers"}
+@Get("/{versionParameter}/customers")
 public void customers(String versionParameter) {
     double version = Double.parseDouble(versionParameter);
     List<Customer> customers = customersRepository.getAll();
@@ -382,8 +395,21 @@ The default XML Serialization implementation is based on XStream, then you can c
 @Specializes
 public class CustomXStreamBuilder extends XStreamBuilderImpl {
 
+	/**
+	 * @deprecated CDI eyes only
+	 */
+	protected CustomXStreamBuilder() {
+		this(null, null, null, null);
+	}
+
+	@Inject
+	public CustomXStreamBuilder(XStreamConverters converters, TypeNameExtractor extractor,
+			Serializee serializee, ReflectionProvider reflectionProvider) {
+		super(converters, extractor, serializee, reflectionProvider);
+	}
+
 	@Override
-	protected XStream xmlInstance() {
+	public XStream xmlInstance() {
 		XStream xStream = super.xmlInstance();
 		//your settings to XStream here
 		return xStream;
@@ -603,7 +629,7 @@ Will result something like:
 }
 ~~~ 
 
-Or you can also use the <a href="/en/docs/environment">Environment</a> to define the default indentation according with enviroment. In this case you can define that in `DEVELOPMENT` enviroment the indentation will be enabled, and in `PRODUCTION` enviroment will be disabled.
+Or you can also use the <a href="/en/docs/environment">Environment</a> to define the default indentation according with enviroment. In this case you can define that in `development` enviroment the indentation will be enabled, and in `production` enviroment will be disabled.
 
 `development.properties`:
 

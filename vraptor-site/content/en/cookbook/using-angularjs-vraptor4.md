@@ -2,17 +2,17 @@
 title: Using AngularJS on VRaptor4
 ---
 # Using AngularJS on VRaptor4
-Some the frameworks in high is the [AngularJS](https://angularjs.org/), nowadays in their 1.5.9 version.
-With Angular 2 released, the framework has been completely overhauled, because thhat version has been using the power of ECMA2015. That cookbook is about the version 1, nowadays the most used.
+Some the frameworks in high is the [AngularJS](https://angularjs.org/), in the 1.5.9 version when this recipe was written.
+With Angular 2 released, the framework has been completely overhauled, because thhat version has been using the power of ECMA2015. That cookbook is about the version 1, the most used at that time.
 In this cookbook we will create a simple Todo application to exemplify how the AngularJS can integrate with VRaptor4.
 
 You can access the final source code here: [vraptor-blank-project-angular](https://github.com/angeliski/vraptor-blank-project-angular);
-That project is based in the vraptor-blank-project(avaliable in [official repository](https://github.com/caelum/vraptor4)).
+That project is based in the vraptor-blank-project(avaliable in [official repository](https://github.com/caelum/vraptor4/tree/vraptor-parent-{{< version "vraptor" >}}/vraptor-blank-project)).
 
-The first step is download the vraptor-blank-project. You can run that with just a command line `mvn tomcat7:run` in the root project folder. Some observations:
+The first step is download the vraptor-blank-project. You can run `mvn package` in the root project folder and copy the generated `war` to the `webapps` folder of a Tomcat 9. Some observations:
 
 - You can have problem with relation the project version, because the version is a snapshot. So, maybe is necessary change the blank project version to the last VRaptor available version.
-- If you have some problem to run `mvn tomcat7:run` look the [discussion](https://groups.google.com/forum/#!topic/caelum-vraptor/sYwCOX0ICWw) about tomcat plugin.
+- The command `mvn tomcat7:run` doesn't work with JDK 8. Look the [discussion](https://groups.google.com/forum/#!topic/caelum-vraptor/sYwCOX0ICWw) about tomcat plugin.
 
 Ok! Our project is running, so let's begin program!
 First we make available the server side application. Let's start creating the class to representing our Todo Object:
@@ -119,7 +119,7 @@ Here I need to make some observations for your attention.
 None method is returning, all have void type. Yes, that's it. The VRpator have to default the behavior redirect to page when you put returning. As we need consume the service by the angular, the return page it's not interesting.
 
 
-We need observe the url available to the method annotated with ("/"), because VRaptor it always will put the slash on the end of url. If the annotation above method will be `@Get("")`, the available url by VRaptor4 will be `/todo`, if you put `@Get("/")` the  url will change to `/todo/`. Keep `@Get("")`, this will save us later problem when use AngularJS Resource. [Here](http://www.vraptor.org/pt/cookbook/aceitando-urls-com-ou-sem-barra-no-final/) you have option to undestand and change if you like.
+We need observe the url available to the method annotated with ("/"), because VRaptor it always will put the slash on the end of url. If the annotation above method will be `@Get("")`, the available url by VRaptor4 will be `/todo`, if you put `@Get("/")` the  url will change to `/todo/`. Keep `@Get("")`, this will save us later problem when use AngularJS Resource. [Here](/en/cookbook/accepting-urls-ending-with-a-slash) you have option to undestand and change if you like.
 
 Our controller basically delegate calls to a repository. This repository will control the business rules. The ideia is make simple, so, we going to use one Map to save our registry. Let's look the repository:
 
@@ -160,7 +160,7 @@ public class TodoRepository implements Serializable {
 	}
 
 	public Todo create(Todo todo) {
-		todo.setId(new Random().nextLong());
+		todo.setId((long) new Random().nextInt(Integer.MAX_VALUE));
 		todoList.put(todo.getId(), todo);
 		return todo;
 	}
@@ -291,10 +291,11 @@ This controller will be responsible for add new registries to our list. But wher
 
 angular.module("vraptor").service("TodoService", [ '$resource', function($resource) {
 	return $resource("todo/:id", {
-		id : '@_id'
+		id : '@id'
 	}, {
 		update : {
-			method : 'PUT'
+			method : 'PUT',
+			url : 'todo'
 		}
 	});
 } ]);

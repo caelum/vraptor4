@@ -3,15 +3,15 @@ title: Utilizando AngularJS no VRaptor4
 ---
 # Utilizando AngularJS no VRaptor4
 Uns dos frameworks em alta é o [AngularJS](https://angularjs.org/).
-Atualmente em sua versão 1.5.9, mas já com a versão 2 disponível, onde há uma reformulação total, pois a nova versão se vale do ECMA2015, esse cookbook vai se valer da versão 1 que atualmente é a mais utilizada.
+Quando esta receita foi escrita, ele estava na versão 1.5.9, mas já com a versão 2 disponível, onde há uma reformulação total, pois a nova versão se vale do ECMA2015, esse cookbook vai se valer da versão 1 que era a mais utilizada.
 Hoje vamos criar um aplicativo simples de tarefas para exemplificar como o AngularJS pode se integrar com o VRaptor4.
 
-Você pode acessar o [vraptor-blank-project-angular](https://github.com/angeliski/vraptor-blank-project-angular) para visualizar o fonte final. Esse projeto vai partir do vraptor-blank-project(disponível no [repositório oficial](https://github.com/caelum/vraptor4)).
+Você pode acessar o [vraptor-blank-project-angular](https://github.com/angeliski/vraptor-blank-project-angular) para visualizar o fonte final. Esse projeto vai partir do vraptor-blank-project(disponível no [repositório oficial](https://github.com/caelum/vraptor4/tree/vraptor-parent-{{< version "vraptor" >}}/vraptor-blank-project)).
 
-O primeiro passo é baixar o vraptor-blank-project, você pode rodar ele com um simples `mvn tomcat7:run` na raiz do projeto. Aqui valem algumas observações:
+O primeiro passo é baixar o vraptor-blank-project, você pode executar `mvn package` na raiz do projeto e copiar o `war` gerado para a pasta `webapps` de um Tomcat 9. Aqui valem algumas observações:
 
  - Você pode ter um problema com relação a versão do projeto blank, pois ela diz respeito a um snapshot, então talvez seja necessário alterar o version do projeto blank para a ultima versão disponível do VRaptor.
- - Se você tiver algum problema ao rodar o `mvn tomcat7:run` vale a pena dar uma olhada [nessa thread](https://groups.google.com/forum/#!topic/caelum-vraptor/sYwCOX0ICWw) do grupo, relacionada ao plugin do tomcat.
+ - O comando `mvn tomcat7:run` não funciona com o JDK 8. Vale a pena dar uma olhada [nessa thread](https://groups.google.com/forum/#!topic/caelum-vraptor/sYwCOX0ICWw) do grupo, relacionada ao plugin do tomcat.
 
 Beleza! Tudo certo, nosso projeto está rodando, então vamos começar a programar!
 Primeiro disponibilizamos o lado do servidor da nossa aplicação. Vamos começar criando uma classe para representar nossa tarefa:
@@ -118,7 +118,7 @@ Aqui valem algumas observações para você ficar atento.
 
 Primeiro, nenhum metodo está retornando, TODOS são `void`. Isso mesmo, o VRaptor tem por padrão direcionar para uma página quando você faz o retorno e como o que nós queremos é consumir esse serviço pelo angular, não é interessante voltar uma página.
 
-A segunda observação é com relação a url disponibilizada pelos métodos que contém ("/"), pois ele sempre irá adicionar a barra ao final da url. Se a anotação que você inserir no método for `@Get("")` a url disponibilizada pelo VRaptor4 será `/todo`, se você anotar o método como `@Get("/")` a url seria `/todo/`.Mantenha `@Get("")`, isso vai nos poupar problemas mais tarde ao usar o Resource do AngularJS. [Aqui](http://www.vraptor.org/pt/cookbook/aceitando-urls-com-ou-sem-barra-no-final/) tem uma opção caso você queira entender e/ou mudar isso.
+A segunda observação é com relação a url disponibilizada pelos métodos que contém ("/"), pois ele sempre irá adicionar a barra ao final da url. Se a anotação que você inserir no método for `@Get("")` a url disponibilizada pelo VRaptor4 será `/todo`, se você anotar o método como `@Get("/")` a url seria `/todo/`.Mantenha `@Get("")`, isso vai nos poupar problemas mais tarde ao usar o Resource do AngularJS. [Aqui](/pt/cookbook/aceitando-urls-com-ou-sem-barra-no-final) tem uma opção caso você queira entender e/ou mudar isso.
 
 O nosso controller basicamente delega as chamadas para um repository, que vai se preocupar com a regra de negocio em si. Como a ideia é fazer algo simples, vamos apenas usar um Map para guardar esse registros.  Vamos dar uma olhada no nosso repository:
 
@@ -159,7 +159,7 @@ public class TodoRepository implements Serializable {
 	}
 
 	public Todo create(Todo todo) {
-		todo.setId(new Random().nextLong());
+		todo.setId((long) new Random().nextInt(Integer.MAX_VALUE));
 		todoList.put(todo.getId(), todo);
 		return todo;
 	}
@@ -295,10 +295,11 @@ Então vamos providenciar um service que cuide disso. Crie uma pasta `services` 
 
 angular.module("vraptor").service("TodoService", [ '$resource', function($resource) {
 	return $resource("todo/:id", {
-		id : '@_id'
+		id : '@id'
 	}, {
 		update : {
-			method : 'PUT'
+			method : 'PUT',
+			url : 'todo'
 		}
 	});
 } ]);

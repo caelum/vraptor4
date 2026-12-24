@@ -108,6 +108,9 @@ public class LoginAvailableValidator implements ConstraintValidator<LoginAvailab
 
 	@Inject private UserDao userDao;
 
+	public void initialize(LoginAvailable annotation) {
+	}
+
 	public boolean isValid(User user, ConstraintValidatorContext context) {
 		return !userDao.containsUserWithLogin(user.getLogin());
 	}

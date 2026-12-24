@@ -53,14 +53,14 @@ No exemplo abaixo disponibilizamos a classe `Usuario` para a view:
 #!java
 @SessionScoped
 @Named("usuario")
-public class Usuario {
-	private final String nome;
+public class Usuario implements Serializable {
+	private String nome;
 
-	private String getNome() {
+	public String getNome() {
 		return nome;
 	}
 
-	private void setNome(String nome) {
+	public void setNome(String nome) {
 		this.nome = nome;
 	}
 }
@@ -141,6 +141,34 @@ public class SessionCreator {
 	}
 }
 ~~~ 
+
+Repare que estamos injetando uma `SessionFactory`, então também precisamos de um producer para ela:
+
+~~~
+#!java
+@ApplicationScoped
+public class SessionFactoryCreator {
+
+	private SessionFactory factory;
+
+	@PostConstruct
+	public void init() {
+		this.factory = new AnnotationConfiguration().configure().buildSessionFactory();
+	}
+
+	@Produces
+	public SessionFactory getSession() {
+		return factory;
+	}
+
+	@PreDestroy
+	public void close() {
+		if (!factory.isClosed()) {
+			factory.close();
+		}
+	}
+}
+~~~
 
 Você pode também adicionar os listeners `@PostConstruct`, `@PreDestroy` e `@Disposes` para controlar a criação e destruição dos recursos que você usa. Isso funciona para qualquer componente que você registrar no VRaptor.
 
@@ -262,16 +290,16 @@ public class Resources {
 
 ## Disparando eventos
 
-Para disparar eventos você pode usar a anotação `@Observes`, que é usada quando um evento inicia.
+Você pode disparar eventos e tratá-los com a anotação `@Observes`.
 
-Se você quiser, por exemplo, imprimir uma mensagem na inicialização da aplicação, você pode fazer o seguinte código:
+Se você quiser, por exemplo, imprimir uma mensagem na inicialização da aplicação, você pode observar o evento `VRaptorInitialized`, com o seguinte código:
 
 ~~~ 
 #!java
 @ApplicationScoped
 public class PrintLog {
 
-	public void observesContext(@Observes ServletContext context) {
+	public void observesBootstrap(@Observes VRaptorInitialized event) {
 		System.out.println("My application is UP");
 	}
 }
@@ -282,11 +310,12 @@ public class PrintLog {
 
 A maioria dos comportamentos e convenções do VRaptor são personalizáveis. E a forma de personalizar é bem fácil: criar um componente que estende uma das classes internas do VRaptor e anotá-las com `@Specializes`. Ao fazer isso, o VRaptor vai usar a implementação personalizada ao invés da padrão.
 
-Caso você quiser implementar alguma interface basta você usar a anotação: 
+Caso você quiser implementar alguma interface basta você usar as anotações:
 
 ~~~
 #!java
-@Priority(Interceptor.Priority.LIBRARY_BEFORE + 10)
+@Alternative
+@Priority(Interceptor.Priority.APPLICATION)
 ~~~
 
 ## Mudando a view renderizada por padrão
@@ -356,7 +385,7 @@ public class MeuRoutesParser extends PathAnnotationRoutesParser {
 
 Se você deseja mudar a convenção para ambos os casos da URI ser padrão ou anotada, você pode criar uma classe sobrescrevendo essa convenção. O exemplo abaixo fará com que todas as URIs precisem ser acessadas usando o prefixo `/prefixo`.
 
-Portanto, se a rota é `/index`, a URI será `/prefix/index`.
+Portanto, se a rota é `/index`, a URI será `/prefixo/index`.
 
 ~~~
 #!java
@@ -390,7 +419,7 @@ Se você quiser que todas as requisições da sua aplicação sejam de um encodi
 </context-param>
 ~~~ 
 
-Assim, todas as suas páginas e dados passados para formulário usarão o encoding UTF-8, evitando problemas de acentuação.
+Assim, todas as suas páginas e dados passados para formulário usarão o encoding UTF-8, evitando problemas de acentuação. Isso não se aplica ao JSON enviado no corpo da requisição, que é lido como UTF-8, a não ser que a requisição tenha o header `Accept-Charset`.
 
 
 ## Instanciando apenas parâmetros presentes no request
@@ -420,12 +449,16 @@ Para facilitar o tratamento de exceções, você pode usar a classe `Try`, da AP
 Com essa classe, você pode especificar a código que pode lançar exceptions dentro do método `run`:
 
 ~~~
-Try try = Try.run(() -> umMetodoPerigoso());
-if (try.failed()) {
-	Exception e = try.getException();
+#!java
+Try tentativa = Try.run(() -> umMetodoPerigoso());
+if (tentativa.failed()) {
+	Exception e = tentativa.getException();
 	lidaComErro(e);
+} else {
+	lidaComResultado(tentativa.result());
 }
-lidaComResultado(try.result());
 ~~~
+
+Esse exemplo usa um lambda do Java 8. Para usar lambdas nos seus controllers, adicione `com.thoughtworks.paranamer:paranamer:2.8` ao seu projeto: com a versão 2.7, que o VRaptor usa por padrão, a aplicação pode não iniciar.
 
 Essa classe é especialmente útil para compor diferentes trechos de código que lançam exceptions.

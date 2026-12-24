@@ -25,7 +25,7 @@ public class ClientsController {
 	}
 
 	public List<Client> list() {
-		return dao.listAll():
+		return dao.listAll();
 	}
 
 	public Client view(Long id) {
@@ -89,7 +89,7 @@ public class Client {
 		this.name = name;
 	}
 
-	public Client setAddress(String address) {
+	public void setAddress(String address) {
 		this.address = address;
 	}
 }
@@ -127,7 +127,7 @@ O retorno dos métodos do controller são exportados para a view. No caso do nos
 ~~~
 #!java
 public List<Client> list() {
-	return dao.listAll():
+	return dao.listAll();
 }
 ~~~
 
@@ -150,8 +150,8 @@ Repare como essa classe está completamente independente da API de `javax.servle
 
 | | |
 |---|---|
-|/client/form        |  invoca form() |
-|/client/add         |  invoca add(client) populando o objeto client com os parâmetros da requisição |
+|/clients/form       |  invoca form() |
+|/clients/add        |  invoca add(client) populando o objeto client com os parâmetros da requisição |
 |/clients/list       |  invoca list() e devolve ${clientList} ao JSP |
 |/clients/view?id=3  |  invoca view(3l) e devolve ${client} ao JSP |
 {.content-table}
@@ -162,9 +162,9 @@ O `ClientDao` será injetado pelo VRaptor, como também veremos adiante. Você j
 
 ## Dúvidas
 
-Se durante a leitura da documentação você tiver dúvidas, procure ajuda no <a href="http://www.guj.com.br/tag/vraptor">GUJ</a> ou acesse nossa <a href="https://groups.google.com/forum/#!forum/caelum-vraptor">lista de discussão</a>.
+Se durante a leitura da documentação você tiver dúvidas, procure ajuda no arquivo do <a href="https://www.guj.com.br/">GUJ</a> ou acesse nossa <a href="https://groups.google.com/forum/#!forum/caelum-vraptor">lista de discussão</a>.
 
-Você pode também ver tudo isso e muitos outros recursos de forma prática em nosso projeto de exemplo, o <a href="https://github.com/caelum/vraptor4/tree/master/vraptor-musicjungle">vraptor-music-jungle</a>
+Você pode também ver tudo isso e muitos outros recursos de forma prática em nosso projeto de exemplo, o <a href="https://github.com/caelum/vraptor4/tree/vraptor-parent-{{< version "vraptor" >}}/vraptor-musicjungle">vraptor-music-jungle</a>
 
 ## Próximas etapas
 

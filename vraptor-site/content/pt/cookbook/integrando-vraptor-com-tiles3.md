@@ -15,7 +15,7 @@ O primeiro passo é incluir em seu projeto Maven o artefato abaixo. Se você nã
 <dependency>
 	<groupId>org.apache.tiles</groupId>
 	<artifactId>tiles-extras</artifactId>
-	<version>3.0.0</version> <!-- ou a última versão -->
+	<version>3.0.8</version>
 </dependency>
 ~~~
 
@@ -68,11 +68,11 @@ public class TilesPathResolver extends DefaultPathResolver {
 }
 ~~~
 
-Com isso, se você requisitar o método `ClienteController.formulario`, o VRaptor irá efetuar o forward para o template `cliente.formulario`. Basta então criarmos o template para atender ao `forward` no arquivo `/WEB-INF/tiles.xml`:
+Com isso, se você requisitar o método `ClienteController.formulario`, o VRaptor irá efetuar o forward para o template `cliente/formulario`. Basta então criarmos o template para atender ao `forward` no arquivo `/WEB-INF/tiles.xml`:
 
 ~~~
 #!xml
-<definition name="/cliente/formulario" template="/WEB-INF/jsp/layouts/basic.jsp">
+<definition name="cliente/formulario" template="/WEB-INF/jsp/layouts/basic.jsp">
 	[...]
 </definition>
 ~~~
@@ -84,7 +84,7 @@ O Tiles possui uma versão mais antiga do Javassist como dependência, o que pod
 <dependency>
     <groupId>org.apache.tiles</groupId>
     <artifactId>tiles-extras</artifactId>
-    <version>3.0.0</version> <!-- ou a última versão -->
+    <version>3.0.8</version>
         <exclusions>
            <exclusion>
               <artifactId>javassist</artifactId>

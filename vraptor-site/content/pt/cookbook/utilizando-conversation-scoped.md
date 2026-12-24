@@ -165,5 +165,5 @@ Por fim temos o método que encerra o *long-running* através do método `end`:
 
 ~~~
 
-Aqui é valido observar que caso você não encerre uma conversação, ela não vai se manter em memória por muito mais que dois minutos, que é o tempo padrão. Isso garante que diferente do `@SessionScoped` os recursos vão ser liberados antes, caso a aplicação não encerre o estado daquele objeto.
+Aqui é valido observar que caso você não encerre uma conversação, ela não vai se manter em memória por muito mais que dez minutos sem requisições, que é o tempo padrão. Isso garante que diferente do `@SessionScoped` os recursos vão ser liberados antes, caso a aplicação não encerre o estado daquele objeto.
 O timeout pode ser ajustado através do método `setTimeout` conforme a necessidade, mas normalmente não é preciso.

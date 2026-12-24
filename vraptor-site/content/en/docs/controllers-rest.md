@@ -6,8 +6,8 @@ title: REST Controllers
 
 A controller is a class that can provide resources to be accessed by your
 clients. With VRaptor, a controller must be annotated with `@Controller`. All
-public methods of an annotated class become accessible through GET or POST requests to
-specific URIs. 
+public methods of an annotated class become accessible through requests with any HTTP
+method to specific URIs.
 
 The following example shows a controller named `CustomerController`, which
 provides several operations over customers. When annotating the class with `@Controller` and methods with `@Get` or `@Post` for example, make the URIs `/customer/add`, `/customer/list`,
@@ -50,11 +50,11 @@ methods:
 #!java
 @Controller
 public class CustomerController {
-    @Post("/")
+    @Post("/customer")
     public void add(Customer customer) { }
 
     @Path("/")
-    public List<Customer> list() 
+    public List<Customer> list() {
         return ...
     }
 
@@ -128,13 +128,13 @@ you can receive on the request parameters:
 ~~~ 
 #!properties
 customer.id=3
-customer.nome=John Doe
+customer.name=John Doe
 customer.user.login=johndoe
 ~~~ 
 
 and the respective fields will be set, browsing through getters and setters
 starting from customer. If an object field or a method parameter is a list
-(`List<>` or array), you can receive several request parameters, using square
+(`List<>`, `Set<>` or array), you can receive several request parameters, using square
 brackets and indexes:
 
 | | |
@@ -148,10 +148,14 @@ brackets and indexes:
 
 ## Reflection on parameter names
 
-VRaptor uses the [Paranamer framework](http://paranamer.codehaus.org), which can
+VRaptor uses the [Paranamer framework](https://github.com/paul-hammant/paranamer), which can
 get parameter names information through pre compilation or debug data, avoiding
 the creation of annotations for this purpose. Some VRaptor developers also
 contribute in Paranamer development.
+
+For this to work, your classes must be compiled with debug information (`javac -g`),
+as Maven does by default, or have `@Named` on each method parameter. The Java 8
+option `-parameters` is only enough with the [vraptor-java8](/en/docs/plugins/#vraptor-java-8) plugin.
 
 ## Scopes
 
@@ -159,7 +163,7 @@ Sometimes you want to share a component among all users, or through all
 requests from the same user or one instance for each user request. To specify
 in which scope your component will live, use the annotations
 `@ApplicationScoped`, `@SessionScoped`, `@RequestScoped`, `@Dependent` and
-`@Conversation`. If you don't specify a scope for your component, VRaptor
+`@ConversationScoped`. If you don't specify a scope for your component, VRaptor
 assumes the dependent scope, meaning a fresh instance will be created for each
 time it needs to be injected.
 
@@ -167,7 +171,7 @@ A principle of Rest Architecture explains that a controller must be `stateless`,
 
 Those scopes are from CDI specification, see the [Java EE 7
 documentation](http://docs.oracle.com/javaee/7/tutorial/partcdi.htm)
-for more information and visit this page <a href="/en/docs/componentes">components</a>.
+for more information and visit this page <a href="/en/docs/components">components</a>.
 
 ## @Path
 
@@ -358,7 +362,7 @@ don't want to invoke the show method with that URI, we want that VRaptor
 test the current path first, avoiding the invocation of the show method. 
 
 In order to do that, we can define priorities for `@Path`, so VRaptor will
-first test paths with with higher priority values.
+first test the paths with higher priority, that is, with lower priority values.
 
 ~~~ 
 #!java
@@ -477,14 +481,16 @@ the method `form()`.
 public void form() { ... }
 
 @Post
-public void add(Customer customer) {
+public void add(Customer customer) throws DuplicatedCustomerException {
     result.on(DuplicatedCustomerException.class).forwardTo(this).form();
 
     customerDAO.save(customer);
 }
 ~~~
 
-Anytime you use `Result.on(...)` like that, the exception handler will intercept your exception and leave it accessible as a request attribute named `exception`.  This means that in your 'form.jsp`, for instance, you can do something like:
+This only works with checked exceptions: the ones that extend `RuntimeException` aren't handled by `Result.on(...)`.
+
+Anytime you use `Result.on(...)` like that, the exception handler will intercept your exception and leave it accessible as a request attribute named `exception`.  This means that in your `form.jsp`, for instance, you can do something like:
 
 ~~~ 
 #!jsp
@@ -496,4 +502,4 @@ The following error occurred: ${exception.message}
 
 ## Monitoring the exceptions of your project
 
-You can also use the [vraptor-error-control](http://www.vraptor.org/en/docs/plugins/#vraptor-error-control) plugin, that allows you to real time control error messages sending them by email.
+You can also use the [vraptor-error-control](/en/docs/plugins/#vraptor-error-control) plugin, that allows you to real time control error messages sending them by email.

@@ -18,7 +18,7 @@ title: Articles and Presentations
 
 <ul>
 	<li>
-		Rodrigo Turini and Chico Sokol presented <a href="https://oracleus.activeevents.com/2014/connect/sessionDetail.ww?SESSION_ID=4097">VRaptor 4: Agile Development with CDI in a Java EE World<a/> at JavaOne 2014. [<a href="http://pt.slideshare.net/rdrgturini/vraptor-javaone">slides</a>].
+		Rodrigo Turini and Chico Sokol presented VRaptor 4: Agile Development with CDI in a Java EE World at JavaOne 2014. [<a href="http://pt.slideshare.net/rdrgturini/vraptor-javaone">slides</a>].
 	</li>
 </ul>
 

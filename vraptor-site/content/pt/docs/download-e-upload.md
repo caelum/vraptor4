@@ -26,7 +26,7 @@ Se você quiser adicionar mais informações ao download você pode retornar um 
 #!java
 @Controller
 public class PerfilController {
-	public Download foto(Perfil perfil) {
+	public Download foto(Perfil perfil) throws FileNotFoundException {
 		File file = new File("/caminho/para/a/foto." + perfil.getId()+ ".jpg");
 		String contentType = "image/jpg";
 		String filename = perfil.getNome() + ".jpg";
@@ -43,6 +43,7 @@ Para as situações em que você tem um `InputStream`, você pode utilizar o `In
 public Download foto(Perfil perfil) {
 	InputStream stream = [...];
 	String contentType = "image/jpg";
+	String filename = perfil.getNome() + ".jpg";
 
 	return new InputStreamDownload(stream, contentType, filename);
 }
@@ -55,6 +56,7 @@ E como outra opção há o `ByteArrayDownload`, usado quando você tem um array 
 public Download foto(Perfil perfil) {
 	byte[] conteudoFoto = [...];
 	String contentType = "image/jpg";
+	String filename = perfil.getNome() + ".jpg";
 
 	return new ByteArrayDownload(conteudoFoto, contentType, filename);
 }
@@ -81,16 +83,16 @@ public Download fotos() {
 #!java
 FileDownload download = DownloadBuilder.of(meuArquivo)
 	.withFileName("curriculo.txt") // opcional, o padrão é File.getName()
-	.withContentType("text/plain") // optional, não será enviado se nulo
+	.withContentType("text/plain") // opcional, mas sem ele o nome do arquivo também não é enviado
 	.downloadable() // opcional, o padrão é inline content
 	.build();
 ~~~
 
 # Upload
 
-Para ativar o suporte a upload é necessário adicionar as bibliotecas `commons-upload` e `commons-io` em seu classpath. Veja mais informações [aqui](/pt/docs/dependencias-e-pre-requisitos/#commons-fileupload).
+Para ativar o suporte a upload é necessário adicionar as bibliotecas `commons-fileupload` e `commons-io` em seu classpath. Veja mais informações [aqui](/pt/docs/dependencias-e-pre-requisitos/#commons-fileupload).
 
-**Nota: ** O upload funciona apenas com métodos do seu controller anotados com `@Post`. `@Get`, `@Put` e demais verbos não são suportados.
+**Nota:** O upload funciona apenas com métodos do seu controller anotados com `@Post`. `@Get`, `@Put` e demais verbos não são suportados.
 
 ## Exemplo de 1 minuto: upload
 
@@ -99,7 +101,7 @@ retorna o arquivo como um `InputStream`. Com isso você pode copiar o arquivo pa
 
 ~~~ 
 #!java
-public void atualizaFoto(Perfil perfil, UploadedFile foto) {
+public void atualizaFoto(Perfil perfil, UploadedFile foto) throws IOException {
 	File fotoSalva = new File("/path/to/file/repository", foto.getFileName());
 	foto.writeTo(fotoSalva);
 	dao.atribui(fotoSalva, perfil);

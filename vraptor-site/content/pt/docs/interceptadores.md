@@ -87,6 +87,7 @@ você pode usar a annotation `@AcceptsWithAnnotations`.
 
 ~~~ 
 #!java
+@Intercepts
 @AcceptsWithAnnotations(Audit.class)
 public class AuditInterceptor {
     
@@ -121,6 +122,8 @@ por fazer a verificação. Agora precisamos implementar essa classe.
 ~~~ 
 #!java
 public class WithAnnotationAcceptor implements AcceptsValidator<AcceptsWithAnnotations> {
+
+	private List<Class<? extends Annotation>> allowedTypes;
 
 	@Override
 	public boolean validate(ControllerMethod controllerMethod, ControllerInstance instance) {

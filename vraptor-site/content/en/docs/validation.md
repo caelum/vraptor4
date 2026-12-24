@@ -108,6 +108,9 @@ public class LoginAvailableValidator implements ConstraintValidator<LoginAvailab
 	@Inject
 	private UserDao userDao;
 
+	public void initialize(LoginAvailable annotation) {
+	}
+
 	public boolean isValid(User user, ConstraintValidatorContext context) {
 		return !userDao.containsUserWithLogin(user.getLogin());
 	}
@@ -123,8 +126,8 @@ Considering the previous example, the file might have the following content to c
 ~~~
 #!properties
 client.name.empty = The client name may not be empty
-client.name.size = The client name size must be between 10 and 50
-client.birth.past = The birth must be in the future
+client.name.size = The client name size must be between {min} and {max}
+client.birth.past = The birth must be in the past
 ~~~
 
 And the class:

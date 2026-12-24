@@ -24,13 +24,13 @@ title: Artigos, Apresentações e Publicações
 
 <ul>
 	<li>
-		Rodrigo Turini e Chico Sokol apresentaram <a href="https://oracleus.activeevents.com/2014/connect/sessionDetail.ww?SESSION_ID=4097">VRaptor 4: Agile Development with CDI in a Java EE World</a> no JavaOne 2014. [<a href="http://pt.slideshare.net/rdrgturini/vraptor-javaone">slides</a>].
+		Rodrigo Turini e Chico Sokol apresentaram VRaptor 4: Agile Development with CDI in a Java EE World no JavaOne 2014. [<a href="http://pt.slideshare.net/rdrgturini/vraptor-javaone">slides</a>].
 	</li>
 	<li>
-		Alberto Souza apresentou <a href="http://www.conexaojava.com.br">VRaptor 4 e CDI</a> no Conexão Java 2014.
+		Alberto Souza apresentou VRaptor 4 e CDI no Conexão Java 2014.
 	</li>
 	<li>
-		Leonardo Wolter apresentou <a href="http://www.conexaojava.com.br">VRaptor 4 avançado e Plugins</a> no Conexão Java 2014. [<a href="http://pt.slideshare.net/LeonardoCesar2/vraptor4-plugins">slides</a>].
+		Leonardo Wolter apresentou VRaptor 4 avançado e Plugins no Conexão Java 2014. [<a href="http://pt.slideshare.net/LeonardoCesar2/vraptor4-plugins">slides</a>].
 	</li>
 </ul>
 

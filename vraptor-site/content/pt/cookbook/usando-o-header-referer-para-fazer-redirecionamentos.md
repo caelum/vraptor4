@@ -14,7 +14,7 @@ import static br.com.caelum.vraptor.view.Results.referer;
 public class ShoppingController {
 
     public void adicionaItem(Item item) {
-        validator.checking(...);
+        validator.validate(item);
         validator.onErrorUse(referer()).forward();
 
         dao.adiciona(item);
@@ -33,15 +33,4 @@ try {
 } catch (IllegalStateException e) {
     result.use(logic()).redirectTo(HomeController.class).index();
 }
-~~~
-
-Ou você pode usar o `on(IllegalStateException.class)` pra fazer isso de forma fluente:
-
-~~~
-#!java
-result.use(referer())
-	.redirect()
-	.on(IllegalStateException.class)
-	.redirectTo(HomeController.class)
-	.index();
 ~~~

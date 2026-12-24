@@ -345,16 +345,24 @@ campo.nomeUsuario = Username
 campo.senha = Password
 ~~~
 
-Repare que as chaves são mantidas, mudando apenas o valor para a língua escolhida. Para usar essas mensagens em seus arquivos JSP, você pode utilizar a JSTL.
+Repare que as chaves são mantidas, mudando apenas o valor para a língua escolhida. Para usar essas mensagens em seus arquivos JSP, você pode utilizar a JSTL. Antes, informe à JSTL o nome do arquivo em seu `web.xml`:
+
+~~~
+#!xml
+<context-param>
+	<param-name>javax.servlet.jsp.jstl.fmt.localizationContext</param-name>
+	<param-value>messages</param-value>
+</context-param>
+~~~
 
 Dessa forma, o código ficaria:
 
 ~~~
 #!jsp
-<!%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
 <html>
 	<body>
-		<fmt:message key="campo.usuario"/>
+		<fmt:message key="campo.nomeUsuario"/>
 		<input name="usuario.nomeUsuario"/> <br/>
 
 		<fmt:message key="campo.senha"/>
@@ -369,6 +377,6 @@ Dessa forma, o código ficaria:
 
 Continue explorando as próximas seções desta documentação, os <a href="/pt/cookbook/aceitando-urls-com-ou-sem-barra-no-final">Cookbooks</a>, com soluções de problemas comuns e o <a href="http://www.casadocodigo.com.br/products/livro-vraptor">Livro de VRaptor pela editora Casa do Código</a>.
 
-Se você tiver dúvidas, procure ajuda no <a href="http://www.guj.com.br/tag/vraptor">GUJ</a> ou na nossa <a href="https://groups.google.com/forum/#!forum/caelum-vraptor">lista de discussão</a>.
+Se você tiver dúvidas, procure ajuda no arquivo do <a href="https://www.guj.com.br/">GUJ</a> ou na nossa <a href="https://groups.google.com/forum/#!forum/caelum-vraptor">lista de discussão</a>.
 
-Você pode também ver tudo isso e muitos outros recursos de forma prática em nosso projeto de exemplo, o <a href="https://github.com/caelum/vraptor4/tree/master/vraptor-musicjungle">vraptor-music-jungle</a>
+Você pode também ver tudo isso e muitos outros recursos de forma prática em nosso projeto de exemplo, o <a href="https://github.com/caelum/vraptor4/tree/vraptor-parent-{{< version "vraptor" >}}/vraptor-musicjungle">vraptor-music-jungle</a>

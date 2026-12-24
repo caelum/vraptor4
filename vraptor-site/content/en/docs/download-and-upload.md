@@ -25,7 +25,7 @@ If you want to add more information about download, you can return a `FileDownlo
 #!java
 @Controller
 public class ProfileController {
-	public Download picture(Profile profile) {
+	public Download picture(Profile profile) throws FileNotFoundException {
 		File file = new File("/path/to/userpic." + profile.getId()+ ".jpg");
 		String contentType = "image/jpg";
 		String filename = profile.getName() + ".jpg";
@@ -42,6 +42,7 @@ For situations where you have a `InputStream`, you can use `InputStreamDownload`
 public Download picture(Profile profile) {
 	InputStream stream = [...];
 	String contentType = "image/jpg";
+	String filename = profile.getName() + ".jpg";
 
 	return new InputStreamDownload(stream, contentType, filename);
 }
@@ -54,6 +55,7 @@ You can also use a `ByteArrayDownload`, if you have a byte array as described be
 public Download picture(Profile profile) {
 	byte[] pictureContent = [...];
 	String contentType = "image/jpg";
+	String filename = profile.getName() + ".jpg";
 
 	return new ByteArrayDownload(pictureContent, contentType, filename);
 }
@@ -79,16 +81,16 @@ public Download pictures() {
 #!java
 FileDownload download = DownloadBuilder.of(myFile)
 	.withFileName("resume.txt") // optional, default is File.getName()
-	.withContentType("text/plain") // optional, null will not sent
+	.withContentType("text/plain") // optional, but without it the file name is not sent either
 	.downloadable() // optional, default is inline content
 	.build();
 ~~~
 
 # Upload
 
-To activate upload support it's necessary to add `commons-upload` and `commons-io` artifacts in your classpath. You can see more info [here](/en/docs/dependencies-and-prerequisites#commons-fileupload).
+To activate upload support it's necessary to add `commons-fileupload` and `commons-io` artifacts in your classpath. You can see more info [here](/en/docs/dependencies-and-prerequisites#commons-fileupload).
 
-**Note: ** Upload only works with methods annotated with `@Post`. `@Get`, `@Put` and others are not supported.
+**Note:** Upload only works with methods annotated with `@Post`. `@Get`, `@Put` and others are not supported.
 
 ## One minute example: upload
 
@@ -97,7 +99,7 @@ contains the file content as an `InputStream`. So you can copy to disk (or anoth
 
 ~~~ 
 #!java
-public void updatePhoto(Profile profile, UploadedFile photo) {
+public void updatePhoto(Profile profile, UploadedFile photo) throws IOException {
 	File savedPhoto = new File("/path/to/photo/repository", photo.getFileName());
 	photo.writeTo(savedPhoto);
 	dao.assign(savedPhoto, profile);

@@ -84,7 +84,7 @@ public void deveConterMensagemDeSucesso() {
 	Pessoa pessoa = new Pessoa();
 	pessoa.setNome("Renan Montenegro");
 	
-	controller.add(pessoa);
+	controller.adiciona(pessoa);
 	
 	Assert.assertTrue(result.included().containsKey("success"));
 	Assert.assertEquals("Incluído com sucesso.", result.included("success"));
@@ -119,26 +119,26 @@ No seu teste você pode fazer algo como:
 ~~~
 #!java
 @Test
-public void deveriaSerializarPessoa() {
+public void deveriaSerializarPessoa() throws Exception {
 	Pessoa pessoa = new Pessoa();
 	pessoa.setNome("Renan Montenegro");
 	
 	controller.serializa(pessoa);
 	
-	Assert.assertEquals("{\"pessoa\": {\"nome\": \"Renan Montenegro\"}}", result.serializedResult());
+	Assert.assertEquals("{\"pessoa\":{\"nome\":\"Renan Montenegro\"}}", result.serializedResult());
 }
 ~~~
 
 ## MockValidator
 
-O `MockValidator` vai executar a validação acumulando possíveis erros. Para recuperá-los você pode usar o método `getErrors()` como você pode ver no exemplo:
+O `MockValidator` acumula os erros que você adiciona, por exemplo com o `addIf`, mas seu método `validate` não executa o Bean Validation. Para recuperá-los você pode usar o método `getErrors()` como você pode ver no exemplo:
 
 ~~~
 #!java
 @Test
 public void deveLancarValidationException() {
 	try {
-		controller.add(new Pessoa());
+		controller.adiciona(new Pessoa());
 		Assert.fail();
 	} catch (ValidationException e) {
 		List<Message> errors = e.getErrors();
@@ -154,6 +154,6 @@ A chamada do método `validator.onErrorUse`, no caso de problema de validação,
 #!java
 @Test(expected = ValidationException.class)
 public void deveLancarValidationException() {
-	controller.add(new Pessoa());
+	controller.adiciona(new Pessoa());
 }
 ~~~

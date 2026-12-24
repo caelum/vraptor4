@@ -11,7 +11,7 @@ You can answer questions in <a href="http://stackoverflow.com/questions/tagged/v
 
 ## Collaborating with documentation
 
-You can help us writing Javadocs, improving the content of the site, with some <a href="/en/cookbook/accepting-urls-ending-with-a-slash/">recipe in our cookbook</a> or some article on your blog. The documentation is located at the subproject `vraptor-site` in our repository at Github. More information you can see <a href="https://github.com/caelum/vraptor4/tree/master/vraptor-site">here</a>.
+You can help us writing Javadocs, improving the content of the site, with some <a href="/en/cookbook/accepting-urls-ending-with-a-slash/">recipe in our cookbook</a> or some article on your blog. The documentation is located at the subproject `vraptor-site` in our repository at Github. More information you can see <a href="https://github.com/caelum/vraptor4/tree/website/vraptor-site">here</a>. To correct a page of this site, send your pull request to the `website` branch. To document a feature that wasn't released yet, send it to `master`.
 
 ## Reporting bugs and asking for new features
 

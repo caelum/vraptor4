@@ -58,12 +58,12 @@ public @interface NoCache {
 }
 ~~~
 
-And adds the annotation `@AcceptsWithAnnotation` in the interceptor class.
+And adds the annotation `@AcceptsWithAnnotations` in the interceptor class.
 
 ~~~
 #!java
 @Intercepts
-@AcceptsWithAnnotation(NoCache.class)
+@AcceptsWithAnnotations(NoCache.class)
 public class NoCacheInterceptor {
 
 }

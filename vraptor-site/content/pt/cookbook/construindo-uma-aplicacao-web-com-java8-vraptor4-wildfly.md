@@ -10,7 +10,7 @@ Há pouco mais de dois meses acompanhamos o lançamento do novo Java 1.8, cheio 
 
 O VRaptor 4 foi totalmente modificado para usar o CDI em sua engine de Injeção de Dependências. Isso torna o framework totalmente aderente à plataforma Java Enterprise Edition (JavaEE).
 
-Neste post irei mostrar como construir uma aplicação VRaptor 4, usando recursos do novo Java 8 e rodando no WildFly 8, o novo aplication server da JBoss que implementa Java EE 7. Em relação ao banco de dados, a aplicação usará o datasource padrão do Wildfly que usa o HSQLDB Database.
+Neste post irei mostrar como construir uma aplicação VRaptor 4, usando recursos do novo Java 8 e rodando no WildFly 8, o novo aplication server da JBoss que implementa Java EE 7. Em relação ao banco de dados, a aplicação usará o datasource padrão do Wildfly que usa o banco H2.
 
 O código da aplicação completa está disponível [aqui](http://github.com/rsaraiva/v4_wildfly_jta).
 
@@ -36,7 +36,7 @@ Para começar, crie um projeto Web com Maven utilizando sua IDE preferida. Abra 
         <dependency>
             <groupId>br.com.caelum</groupId>
             <artifactId>vraptor</artifactId>
-            <version>4.0.0.Final</version>
+            <version>{{< version "vraptor" >}}</version>
         </dependency>
         <dependency>
             <groupId>br.com.caelum.vraptor</groupId>
@@ -216,7 +216,7 @@ Enfim, devemos criar a jsp com a lista de eventos e o formulário de cadastro.
                 <tr>
                     <td>${item.id}</td>
                     <td>${item.description}</td>
-                    <td>${item.formattedDate}</td>
+                    <td>${item.date}</td>
                 </tr>
             </c:forEach>
         </table>
@@ -232,5 +232,5 @@ Enfim, devemos criar a jsp com a lista de eventos e o formulário de cadastro.
 </html>
 ~~~
 
-Cookbook originalmente postado em [rsaraiva.com](http://rsaraiva.com)
+Cookbook originalmente postado em rsaraiva.com
 

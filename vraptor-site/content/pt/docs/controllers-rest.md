@@ -8,7 +8,7 @@ Um controller Rest é uma classe que disponibiliza recursos a nossos clientes. N
 caso de uma aplicação Web baseada no VRaptor, um controller deve ser anotado
 com a anotação `@Controller`. Assim que o programador insere tal anotação em
 seu código, todos os métodos públicos desse recurso se tornam acessíveis
-através de chamadas do tipo GET ou POST a URIs específicas.
+através de chamadas com qualquer método HTTP a URIs específicas.
 
 O exemplo a seguir mostra um recurso chamado `ClienteController` que possui métodos para diversas funcionalidades ligadas a um cliente. Simplesmente ao anotar a classe com `@Controller` e os métodos com `@Get` ou `@Post` por exemplo, faz com que as URLs `/cliente/adiciona`, `/cliente/lista`, `/cliente/visualiza`, `/cliente/remove` e `/cliente/atualiza` sejam disponibilizadas, cada uma invocando o respectivo método em sua classe.
 
@@ -136,7 +136,9 @@ Se um atributo do objeto ou parâmetro do método for uma lista (List<>, array o
 
 ## Reflection no nome dos parâmetros
 
-O VRaptor tira proveito do framework [Paranamer](http://paranamer.codehaus.org), que consegue extrair essa informação por meio dos dados de debug. Alguns dos desenvolvedores do VRaptor também participam no desenvolvimento do Paranamer.
+O VRaptor tira proveito do framework [Paranamer](https://github.com/paul-hammant/paranamer), que consegue extrair essa informação por meio dos dados de debug. Alguns dos desenvolvedores do VRaptor também participam no desenvolvimento do Paranamer.
+
+Para isso funcionar, suas classes precisam ser compiladas com os dados de debug (`javac -g`), como o Maven já faz por padrão, ou ter `@Named` em cada parâmetro do método. A opção `-parameters` do Java 8 só é suficiente com o plugin [vraptor-java8](/pt/docs/plugins/#vraptor-java-8).
 
 ## Escopos
 
@@ -144,9 +146,9 @@ Por vezes você deseja compartilhar um componente entre todos os usuários, entr
 todas as requisições de um mesmo usuário ou a cada requisição de um usuário.
 
 Para definir um escopo ao seu componente, basta utilizar as anotações
-`@ApplicationScoped`, `@SessionScoped`, `@RequestScoped`, `@Dependent` e `@Conversation`. Caso nenhuma anotação seja utilizada, o VRaptor assume que seu componente ficará com escopo dependent, isto é, você terá um novo componente a cada ponto de injeção.
+`@ApplicationScoped`, `@SessionScoped`, `@RequestScoped`, `@Dependent` e `@ConversationScoped`. Caso nenhuma anotação seja utilizada, o VRaptor assume que seu componente ficará com escopo dependent, isto é, você terá um novo componente a cada ponto de injeção.
 
-Um dos princípios da Arquitetura REST e que seus `recursos` sejam `stateless` ou seja não podem guardar estado, com isso todos os `@Controllers` por padrão serão do tipo `@ResquestScoped`
+Um dos princípios da Arquitetura REST e que seus `recursos` sejam `stateless` ou seja não podem guardar estado, com isso todos os `@Controllers` por padrão serão do tipo `@RequestScoped`
 
 Na especificação CDI. existe vários outros escopos, para mais informações
 veja a página sobre <a href="/pt/docs/componentes">componentes</a>.
@@ -446,12 +448,14 @@ No exemplo abaixo, se o método `adicionar(Cliente)` lançar uma `ClienteJaExist
 public void formulario() { ... }
 
 @Post
-public void adicionar(Cliente cliente) {
+public void adicionar(Cliente cliente) throws ClienteJaExisteException {
     result.on(ClienteJaExisteException.class).forwardTo(this).formulario();
     
     clienteDAO.salvar(cliente);
 }
 ~~~
+
+Isso só funciona com checked exceptions: as exceções que estendem `RuntimeException` não são tratadas pelo `Result.on(...)`.
 
 Sempre que você utilizar o `Result.on(...)` dessa forma, o exception handler vai interceptar sua exceção e deixá-la acessível como um atributo da request, chamado `exception`. Isso significa que em seu `formulario.jsp`, por exemplo, você poderá fazer algo como:
 
@@ -465,4 +469,4 @@ O seguinte erro ocorreu: ${exception.message}
 
 ## Monitorando as exceções do seu projeto
 
-Se quiser, você também pode usar o plugin [vraptor-error-control](http://www.vraptor.org/pt/docs/plugins/#vraptor-error-control) para acompanhar as exceptions que acontecem em sua aplicação em tempo real. Ele te envia um e-mail com a mensagem de erro. 
+Se quiser, você também pode usar o plugin [vraptor-error-control](/pt/docs/plugins/#vraptor-error-control) para acompanhar as exceptions que acontecem em sua aplicação em tempo real. Ele te envia um e-mail com a mensagem de erro.

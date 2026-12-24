@@ -28,7 +28,7 @@ public class Client {
 
 When inject the parameter data, VRaptor will call `LongConverter` for the field `id` and `PrimitiveIntConverter` for the field `age`. In this case `id` will receive value `10`, and `age` will receive value `0` because parameter is null.
 
-You can see a complete list with all available converters <a href="http://www.vraptor.org/javadoc/br/com/caelum/vraptor/converter/package-frame.html">here</a>.
+You can see a complete list with all available converters <a href="/javadoc/br/com/caelum/vraptor/converter/package-summary.html">here</a>.
 
 
 ## BigDecimal, Double and Float with localization
@@ -50,11 +50,11 @@ When a conversion fails VRaptor will add the error message using localization. T
 ~~~ 
 #!properties
 is_not_a_valid_number = {0} is not a valid number.
-is_not_a_valid_integer = {0} is not a valid integer.
 is_not_a_valid_character = {0} is not a valid character.
 is_not_a_valid_enum_value = {0} is not a valid option.
 is_not_a_valid_date = {0} is not a valid date.
 is_not_a_valid_boolean = {0} is not a valid boolean. Please use true/false, yes/no, y/n or on/off
+# used by the vraptor-jodatime and vraptor-java8 plugins
 is_not_a_valid_time = {0} is not a valid time.
 is_not_a_valid_datetime = {0} is not a valid datetime.
 ~~~ 
@@ -62,7 +62,7 @@ is_not_a_valid_datetime = {0} is not a valid datetime.
 
 ## Changing your Locale
 
-The converters uses the JVM's default locale. You can override the JVM locale adding these lines in your web.xml:
+The converters use the locale of the request, which comes from the language of the browser. To use the same locale for all users, add these lines in your web.xml:
 
 ~~~ 
 #!xml
@@ -72,7 +72,7 @@ The converters uses the JVM's default locale. You can override the JVM locale ad
 </context-param>
 ~~~ 
 
-Or you can start your application server or servlet container using the VM parameter:
+If the web.xml has no locale and the browser doesn't send one, the converters use the JVM's default locale. You can change it by starting your application server or servlet container using the VM parameter:
 
 ~~~
 -Duser.language=en -Duser.region=US
@@ -80,7 +80,7 @@ Or you can start your application server or servlet container using the VM param
 
 ## Creating your own converter
 
-All converters must implement VRaptor's Converter interface. The concrete class will define which type it is able to convert, and will be invoked with a request parameter, the target type and a resource bundle containing i18n messages, useful if you wish to raise a ConversionException in case of convertion errors.
+All converters must implement VRaptor's Converter interface. The concrete class will define which type it is able to convert, and will be invoked with a request parameter and the target type. You can raise a ConversionException in case of convertion errors.
 
 ~~~ 
 #!java
@@ -110,10 +110,12 @@ public class LongConverter implements Converter<Long> {
 }
 ~~~ 
 
-In the following lines, you can see a `LongConverter` implementation, showing how simple it is to assemble all the information mentioned above:
+In the following lines, you can see a `LongConverter` implementation, showing how simple it is to assemble all the information mentioned above. As VRaptor already has a converter for `Long`, yours also needs `@Alternative` and a higher `@Priority`, otherwise it will be ignored. You don't need these two annotations for the types that have no converter, such as your own classes.
 
 ~~~ 
 #!java
+@Alternative
+@Priority(Interceptor.Priority.APPLICATION)
 @Convert(Long.class)
 @ApplicationScoped
 public class LongConverter implements Converter<Long> {
@@ -126,7 +128,7 @@ public class LongConverter implements Converter<Long> {
 		try {
 			return Long.valueOf(value);
 		} catch (NumberFormatException e) {
-			throw new ConversionException(new ConversionMessage("is_not_a_valid_integer", value));
+			throw new ConversionException(new ConversionMessage("is_not_a_valid_number", value));
 		}
 	}
 }
@@ -147,7 +149,7 @@ public class CountryConverter implements Converter<Country> {
 	public Country convert(String value, Class<? extends Country> type) {
 		Country country = new Country();
 		if (!isNullOrEmpty(value)) {
-			country.setName(value)
+			country.setName(value);
 		}
 
 		return country;
@@ -165,7 +167,19 @@ You can also overrise any existing converters. You only need extends the core co
 @Specializes
 @Convert(BigDecimal.class)
 public class CustomBigDecimalConverter extends BigDecimalConverter {
-	
+
+	/**
+	 * @deprecated CDI eyes only
+	 */
+	protected CustomBigDecimalConverter() {
+		this(null);
+	}
+
+	@Inject
+	public CustomBigDecimalConverter(Locale locale) {
+		super(locale);
+	}
+
 	@Override
 	public BigDecimal convert(String value, Class<? extends BigDecimal> type) {
 		// your code here
@@ -194,13 +208,36 @@ All of VRaptor's `Converter`s have `LIBRARY_BEFORE` priority.
 
 ## Overriding custom JSON and XML converters
 
-You can also customize the Date pattern by implementing your own CustomDateGsonConverter and overriding the method `getFormat()`:
+You can also customize the Date pattern by implementing your own CustomDateGsonConverter and overriding the method `getFormat()`. Your class must repeat the interfaces of `DateGsonConverter`, because VRaptor uses them to find the type to convert:
 
 ~~~
 #!java
 @Specializes
-public class CustomDateGsonConverter extends DateGsonConverter {
-    @Override
-    protected DateFormat getFormat() { return //any custom format }
+@Alternative
+@Priority(Interceptor.Priority.LIBRARY_BEFORE)
+public class CustomDateGsonConverter extends DateGsonConverter
+		implements JsonSerializer<Date>, JsonDeserializer<Date> {
+
+	@Override
+	protected DateFormat getFormat() {
+		return //any custom format
+	}
 }
 ~~~
+
+To convert your own types, implement `JsonSerializer` or `JsonDeserializer` from Gson, or a converter from XStream. VRaptor will find and use your class:
+
+~~~
+#!java
+@Alternative
+@Priority(Interceptor.Priority.APPLICATION)
+public class MoneySerializer implements JsonSerializer<Money> {
+
+	@Override
+	public JsonElement serialize(Money money, Type type, JsonSerializationContext context) {
+		return new JsonPrimitive(money.getAmount());
+	}
+}
+~~~
+
+**Warning**: all these converters work together with Weld 2.1. With Weld 2.2.1 to 3.0.3, VRaptor uses only one class for each of these interfaces, the one with the highest priority. In this example, dates would no longer be written with `DateGsonConverter`.

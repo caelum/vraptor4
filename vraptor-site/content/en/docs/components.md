@@ -43,7 +43,7 @@ from Java EE 7. Therefore, all capabilities implemented by CDI are present in
 VRaptor.
 
 For more information about CDI, check the [Java EE 7
-docs](http://docs.oracle.com/javaee/7/tutorial/doc/partcdi.htm#GJBNR).
+docs](https://docs.oracle.com/javaee/7/tutorial/partcdi.htm).
 
 To make your components available in the view you can use the `@Named` annotation. 
 In the next example you can see how to make the class `User` available in the view:
@@ -52,14 +52,14 @@ In the next example you can see how to make the class `User` available in the vi
 #!java
 @SessionScoped
 @Named("user")
-public class User {
-	private final String name;
+public class User implements Serializable {
+	private String name;
 
-	private String getName() {
+	public String getName() {
 		return name;
 	}
 
-	private void setName(String name) {
+	public void setName(String name) {
 		this.name = name;
 	}
 }
@@ -93,19 +93,19 @@ application lifecycle.
 #!java
 @ApplicationScoped
 public class EmailConfiguration {
-	private final String host = "smtp.bazinga.com"
+	private final String host = "smtp.bazinga.com";
 	private final String user = "foo";
 	private final String password = "bar";
 
-	public Session getHost() {
+	public String getHost() {
         return host;
 	}
 
-	public Session getUser() {
+	public String getUser() {
         return user;
 	}
 
-	public Session getPassword() {
+	public String getPassword() {
         return password;
 	}
 
@@ -341,12 +341,13 @@ VRaptor and annotate it with `@Specializes`. After doing this, the framework
 will use the custom implementation instead of the default one.
 
 In case you need to implement an internal interface, you need to annotate the
-implementation with `@Priority`, so VRaptor will use your implementation instead
+implementation with `@Alternative` and `@Priority`, so VRaptor will use your implementation instead
 of its own:
 
 ~~~
 #!java
-@Priority(Interceptor.Priority.LIBRARY_BEFORE + 10)
+@Alternative
+@Priority(Interceptor.Priority.APPLICATION)
 ~~~
 
 ## Customizing VRaptor
@@ -458,7 +459,8 @@ avoiding encoding inconsistencies, you can set this parameter on your web.xml.
 </context-param>
 ~~~ 
 
-This way all of your pages and form data will use the UTF-8.
+This way all of your pages and form data will use the UTF-8. This doesn't apply to JSON
+sent in the request body, which is read as UTF-8 unless the request has an `Accept-Charset` header.
 
 
 ## Instantiating only request present parameters
@@ -488,12 +490,16 @@ You can use the class `Try` from the public API of VRaptor to handle exceptions 
 With this class, you can specify the code that might throw exceptions with the `run` method:
 
 ~~~
-Try try = Try.run(() -> aDangerousMethod());
-if (try.failed()) {
-	Exception e = try.getException();
+#!java
+Try attempt = Try.run(() -> aDangerousMethod());
+if (attempt.failed()) {
+	Exception e = attempt.getException();
 	handleError(e);
+} else {
+	handleResult(attempt.result());
 }
-handleResult(try.result());
 ~~~
+
+This example uses a lambda from Java 8. To use lambdas in your controllers, add `com.thoughtworks.paranamer:paranamer:2.8` to your project: with version 2.7, which VRaptor uses by default, the application may not start.
 
 This class is really useful to compose several computations that can throw exceptions.

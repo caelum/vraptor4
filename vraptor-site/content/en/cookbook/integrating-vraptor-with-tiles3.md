@@ -19,7 +19,7 @@ If you don't uses Maven, you can download all files and its dependencies in
 <dependency>
 	<groupId>org.apache.tiles</groupId>
 	<artifactId>tiles-extras</artifactId>
-	<version>3.0.0</version> <!-- or the latest version -->
+	<version>3.0.8</version>
 </dependency>
 ~~~
 
@@ -76,7 +76,7 @@ public class TilesPathResolver extends DefaultPathResolver {
 ~~~
 
 With this code, whether the request was initiated for method `CustomerController.form`, VRaptor 
-will forward to template `customer.form`. So we only need by now to create the template 
+will forward to template `customer/form`. So we only need by now to create the template 
 definition in the file `/WEB-INF/tiles.xml`:
 
 ~~~
@@ -95,7 +95,7 @@ as it is defined in the example below:
 <dependency>
     <groupId>org.apache.tiles</groupId>
     <artifactId>tiles-extras</artifactId>
-    <version>3.0.0</version> <!-- ou a última versão -->
+    <version>3.0.8</version>
         <exclusions>
            <exclusion>
               <artifactId>javassist</artifactId>

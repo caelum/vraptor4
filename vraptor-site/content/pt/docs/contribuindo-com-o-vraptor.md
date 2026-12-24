@@ -6,11 +6,11 @@ title: Contribuindo com o VRaptor
 
 ## Participando das listas de discussão
 
-Você pode responder às dúvidas dos outros usuários no <a href="http://www.guj.com.br/tag/vraptor">GUJ Respostas</a>, no <a href="http://stackoverflow.com/questions/tagged/vraptor">Stackoverflow</a> ou na nossa lista de discussão para usuários no <a href="http://groups.google.com/group/caelum-vraptor">Google Groups</a>.
+Você pode responder às dúvidas dos outros usuários no <a href="http://stackoverflow.com/questions/tagged/vraptor">Stackoverflow</a> ou na nossa lista de discussão para usuários no <a href="http://groups.google.com/group/caelum-vraptor">Google Groups</a>.
 
 ## Colaborando com documentação
 
-Você pode ajudar escrevendo Javadocs, melhorando o conteúdo do site, com alguma receita em nosso Cookbook ou com algum artigo em seu blog. A documentação do VRaptor está no subprojeto `vraptor-site` no Github. Mais informações <a href="https://github.com/caelum/vraptor4/tree/master/vraptor-site">aqui</a>.
+Você pode ajudar escrevendo Javadocs, melhorando o conteúdo do site, com alguma receita em nosso Cookbook ou com algum artigo em seu blog. A documentação do VRaptor está no subprojeto `vraptor-site` no Github. Mais informações <a href="https://github.com/caelum/vraptor4/tree/website/vraptor-site">aqui</a>. Para corrigir uma página deste site, envie seu pull request para o branch `website`. Para documentar uma funcionalidade que ainda não foi lançada, envie para o `master`.
 
 ## Reportando bugs e sugerindo novas funcionalidades
 

@@ -22,8 +22,6 @@ import javax.inject.Inject;
 import javax.persistence.EntityManager;
 import javax.persistence.NoResultException;
 
-import org.hibernate.Session;
-
 import br.com.caelum.vraptor.musicjungle.model.User;
 
 /**
@@ -93,15 +91,11 @@ public class DefaultUserDao implements UserDao {
 
 	@Override
 	public void refresh(User user) {
-		getSession().refresh(user); // You still can use Hibernate Session
+		entityManager.refresh(user);
 	}
 
 	@Override
 	public void update(User user) {
 		entityManager.merge(user);
-	}
-	
-	private Session getSession() {
-		return entityManager.unwrap(Session.class);
 	}
 }

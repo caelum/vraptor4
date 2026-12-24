@@ -181,6 +181,10 @@ public class MusicController {
 	@Get
 	public Download download(Music m) throws FileNotFoundException {
 		Music music = musicDao.load(m);
+		if (music == null) {
+			result.notFound();
+			return null;
+		}
 		File file = musics.getFile(music);
 		String contentType = "audio/mpeg";
 		String filename = music.getTitle() + ".mp3";

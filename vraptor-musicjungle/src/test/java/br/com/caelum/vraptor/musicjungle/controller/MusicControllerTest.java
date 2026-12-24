@@ -8,6 +8,8 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertThat;
 import static org.junit.Assert.fail;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.never;
+import static org.mockito.Matchers.any;
 import static org.mockito.Mockito.when;
 
 import java.io.File;
@@ -119,6 +121,14 @@ public class MusicControllerTest {
 		} catch (FileNotFoundException e) {
 			verify(musics).getFile(music);
 		}
+	}
+	
+	@Test
+	public void shouldNotDownloadUnknownMusic() throws Exception {
+		when(dao.load(music)).thenReturn(null);
+
+		assertNull(controller.download(music));
+		verify(musics, never()).getFile(any(Music.class));
 	}
 	
 	@Test

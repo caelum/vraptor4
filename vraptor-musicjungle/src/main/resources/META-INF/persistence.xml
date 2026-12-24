@@ -20,6 +20,7 @@
 			<property name="hibernate.show_sql" value="true" />
 			<property name="hibernate.format_sql" value="false" />
 			<property name="hibernate.hbm2ddl.auto" value="update" />
+			<property name="hibernate.allow_refresh_detached_entity" value="true" />
 		</properties>
 	</persistence-unit>
 	<persistence-unit name="mysql">
@@ -37,6 +38,7 @@
 			<property name="hibernate.show_sql" value="false" />
 			<property name="hibernate.format_sql" value="false" />
 			<property name="hibernate.hbm2ddl.auto" value="update" />
+			<property name="hibernate.allow_refresh_detached_entity" value="true" />
 		</properties>
 	</persistence-unit>
 	

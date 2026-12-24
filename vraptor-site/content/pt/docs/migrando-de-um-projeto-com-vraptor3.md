@@ -4,14 +4,14 @@ title: Migrando de um projeto com VRaptor 3
 
 # Migrando de um projeto com VRaptor 3
 
-## Java 8 e CDI 2.0
+## Java 8 e CDI 1.1
 
-Para utilizar o VRaptor é necessário possuir o JDK 8 e um Application Server ou Servlet Container que possua suporte ao Servlet 3.1 e ao CDI 2.0.
+Para utilizar o VRaptor é necessário possuir o JDK 8 e um Application Server ou Servlet Container que possua suporte ao Servlet 3.0 ou superior. Você pode ver quais são [aqui](/pt/docs/dependencias-e-pre-requisitos).
 
 
 ## Beans.xml
 
-Como agora o VRaptor usa o CDI como container, para ele conseguir escanear suas classes você precisa adicionar o arquivo `beans.xml` dentro da pasta `META-INF/beans.xml` de seu projeto. Se você usa maven, adicione em `/src/main/resources/META-INF`. Você pode usar como exemplo o arquivo [beans.xml do nosso blank-project](https://github.com/caelum/vraptor4/blob/master/vraptor-blank-project/src/main/resources/META-INF/beans.xml).
+Como agora o VRaptor usa o CDI como container, para ele conseguir escanear suas classes você precisa adicionar o arquivo `beans.xml` dentro da pasta `META-INF/beans.xml` de seu projeto. Se você usa maven, adicione em `/src/main/resources/META-INF`. Você pode usar como exemplo o arquivo [beans.xml do nosso blank-project](https://github.com/caelum/vraptor4/blob/vraptor-parent-4.2.2/vraptor-blank-project/src/main/resources/META-INF/beans.xml).
 
 ## Containers IoC
 
@@ -46,14 +46,17 @@ Se você usava este recurso, ele não é mais necessário, pois o scanning de cl
 
 ## Eventos de inicialização
 
-No VRaptor 3, quando você anotava um componente com `@ApplicationScoped`, o código era executado na inicialização do sistema. Com o uso do CDI, agora é necessário usar a anotação `@Observes`:
+No VRaptor 3, quando você anotava um componente com `@ApplicationScoped`, o código era executado na inicialização do sistema. Com o uso do CDI, agora é necessário observar o evento `VRaptorInitialized`:
 
 ~~~ 
 #!java
 @ApplicationScoped
 public class PrintLog {
 
-	public void whenApplicationStarts(@Observes ServletContext context) {
+	@Inject
+	private Logger logger;
+
+	public void whenApplicationStarts(@Observes VRaptorInitialized initialized) {
 		logger.info("My application is UP");
 	}
 }
@@ -79,7 +82,7 @@ As classes filhas de `Message` foram alteradas. A classe `ValidationMessage` ago
 
 ## Converters
 
-Os converters localizados agora fazem parte do pacote padrão, e são registrados automaticamente. Portanto se você tiver a declaração do pacote `br.com.caelum.vraptor.converter.l10` no seu web.xml, remova-o.
+Os converters localizados agora fazem parte do pacote padrão, e são registrados automaticamente. Portanto se você tiver a declaração do pacote `br.com.caelum.vraptor.converter.l10n` no seu web.xml, remova-o.
 
 Os converters sofreram alterações, e agora não recebem mais o objeto `ResourceBundle` no método `convert`. Se você precisa usar algo baseado no `Locale`, você deve injetá-lo no construtor.
 
@@ -106,7 +109,7 @@ A interface `ComponentFactory` não existe mais. Desta forma você deve usar o `
 
 ## Sobrescrevendo componentes
 
-No VRaptor3 para sobrescrever os componentes era necessario apenas implementar ou estender a interface ou classe do componente. Por limitações no CDI é necessário agora anotar a sua classe com `@Specializes`.
+No VRaptor3 para sobrescrever os componentes era necessario apenas implementar ou estender a interface ou classe do componente. Por limitações no CDI é necessário agora anotar a sua classe com `@Specializes`, se ela estende uma classe do VRaptor. Se ela apenas implementa uma interface, use `@Alternative` e `@Priority`. Veja mais [aqui](/pt/docs/componentes/#sobrescrevendo-componentes).
 
 ## @Resource substituído pelo @Controller
 
@@ -132,7 +135,7 @@ A maior diferença é que onde você fazia:
 
 ~~~ 
 #!java
-localization.getBundle().getMessage("key");
+localization.getMessage("key");
 ~~~ 
  
 Você vai chamar diretamente o `getString` do bundle:
@@ -150,8 +153,8 @@ Pra facilitar a migração deixamos um `.sh` [aqui](https://gist.github.com/rpon
 
 ## Serialização e deserialização
 
-Para seguir com a especificação do HTML5, todas as datas usadas na serialização e deserialização usam o formato ISO8601.
+Para seguir com a especificação do HTML5, as datas em JSON usam o formato ISO8601. Em XML, apenas `Calendar` usa esse formato.
 
 ## Restfulie
 
-Não é suportado mais no core do VRaptor, mas sim como plugin.
+Não é suportado mais no core do VRaptor, mas sim como [plugin](https://github.com/caelum/vraptor-restfulie), que não está disponível no Maven Central.

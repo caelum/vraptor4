@@ -13,8 +13,10 @@ Para começar a usar basta adicionar a dependência do VRaptor em seu `pom.xml`:
 </dependency>
 ~~~
 
-Caso prefira, você pode fazer o download diretamente pelo [bintray](https://bintray.com/caelum/VRaptor4/br.com.caelum.vraptor/).
-No mesmo repositório você também encontrará para download o nosso projeto de exemplo, o `vraptor-musicjungle`.
-E também o `vraptor-blank-project`, um projeto base já configurado com todas as dependências necessárias.
+Caso prefira, você pode fazer o download diretamente pelo [Maven Central](https://repo1.maven.org/maven2/br/com/caelum/vraptor/{{< version "vraptor" >}}/).
+Em nosso repositório no GitHub você também encontrará o nosso projeto de exemplo, o [`vraptor-musicjungle`](https://github.com/caelum/vraptor4/tree/vraptor-parent-{{< version "vraptor" >}}/vraptor-musicjungle).
+E também o [`vraptor-blank-project`](https://github.com/caelum/vraptor4/tree/vraptor-parent-{{< version "vraptor" >}}/vraptor-blank-project), um projeto base já configurado com todas as dependências necessárias.
 
-Há ainda uma terceira opção que é o [setupmyproject.com](http://www.setupmyproject.com/), que te permite criar, configurar e adicionar alguns dos pluguins do VRaptor para o seu novo projeto.
+Antes de usar um deles, altere a versão dele no `pom.xml` de `4.2.1-SNAPSHOT` para `{{< version "vraptor" >}}`. Depois execute `mvn package` e
+copie o `war` gerado para a pasta `webapps` de um Tomcat 9 rodando com o JDK 8. Os comandos `mvn tomcat7:run` e `mvn jetty:run`
+mencionados nesses projetos não funcionam corretamente.

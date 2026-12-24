@@ -4,10 +4,14 @@ title: Migrating from VRaptor 3
 
 # Migrating from a VRaptor 3 project
 
-## Java 8 and CDI 2.0
+## Java 8 and CDI 1.1
 
-To use VRaptor you need a JDK 8 and an Application Server or Servlet Container that supports Servlets 3.1 and CDI 2.0.
+To use VRaptor you need a JDK 8 and an Application Server or Servlet Container that supports Servlets 3.0 or newer. You can see which ones [here](/en/docs/dependencies-and-prerequisites).
 
+
+## Beans.xml
+
+VRaptor now uses CDI as its container, so your project needs a `META-INF/beans.xml` file for CDI to scan your classes. If you use Maven, add it to `/src/main/resources/META-INF`. You can use the [beans.xml of our blank-project](https://github.com/caelum/vraptor4/blob/vraptor-parent-4.2.2/vraptor-blank-project/src/main/resources/META-INF/beans.xml) as an example.
 
 ## IoC Containers
 
@@ -25,7 +29,7 @@ public class MyController {
 	/**
 	 * @deprecated CDI eyes only
 	 */
-	protected MyComponent() {
+	protected MyController() {
 		this(null);
 	}
 
@@ -105,7 +109,7 @@ The `ComponentFactory` interface doesn't exist anymore. From now you can use `@P
 
 ## Overriding components
 
-Due to CDI behaviour you need to annotate your class with `@Specializes` annotation.
+Due to CDI behaviour you need to annotate your class with `@Specializes` annotation if it extends a class from VRaptor. If it only implements an interface, use `@Alternative` and `@Priority`. You can see more [here](/en/docs/components/#overriding-components).
 
 ## @Resource is now @Controller
 
@@ -130,14 +134,14 @@ public class MyClass {
 
 ## LinkTo
 
-The ***LinkTo*** feature was updated, and now support method sintax. From now on, instead of using `${linkTo[Controller].metodo[0, 1]}` you can use `${linkTo[Controller].metodo(0, 1)}`. More information [here](/en/docs/view-and-ajax).
+The ***LinkTo*** feature was updated, and now support method sintax. From now on, instead of using `${linkTo[Controller].metodo[0, 1]}` you must use `${linkTo[Controller].metodo(0, 1)}`. More information [here](/en/docs/view-and-ajax).
 
 To simplify migration, we shared a `.sh` script [here](https://gist.github.com/rponte/7546377).
 
 ## Serialization and deserialization
 
-To stay closer with HTML5 spec, all date and time used with serialization and deserialization uses the ISO8601 format.
+To stay closer with HTML5 spec, dates in JSON use the ISO8601 format. In XML, only `Calendar` uses it.
 
 ## Restfulie
 
-It's not supported anymore.
+It's not part of the core anymore. There is a [plugin](https://github.com/caelum/vraptor-restfulie), but it isn't available on Maven Central.

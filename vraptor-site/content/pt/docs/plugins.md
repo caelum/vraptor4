@@ -6,6 +6,8 @@ title: Plugins
 
 Plugins são complementos ao VRaptor. Eles são úteis para situações como acessar um banco de dados usando JPA ou Hibernate, enviar emails, segurança etc.
 
+Os plugins são projetos separados, e a maioria teve sua última versão lançada entre 2014 e 2018.
+
 ## VRaptor JPA
 
 O plugin VRaptor JPA cuida da criação e injeção de depedência da `EntityManager` e `EntityManagerFactory`. Além disso, o plugin aplica o padrão
@@ -31,7 +33,7 @@ O plugin não possui nenhum provider. Com isso é necessário que você declare 
 <dependency>
 	<groupId>org.hibernate</groupId>
 	<artifactId>hibernate-entitymanager</artifactId>
-	<version>4.3.0.Final</version> <!-- Ou outra versão compatível com JPA 2.1 -->
+	<version>4.3.0.Final</version> <!-- Ou outra versão 4.3 -->
 </dependency>
 ~~~
 
@@ -81,6 +83,22 @@ Plugin de suporte para Java 8. Oferece converters para as classes do Java Time (
 </dependency>
 ~~~ 
 
+Seu código deve ser compilado com a opção `-parameters`, senão a aplicação não inicia:
+
+~~~
+#!xml
+<plugin>
+	<groupId>org.apache.maven.plugins</groupId>
+	<artifactId>maven-compiler-plugin</artifactId>
+	<version>3.1</version>
+	<configuration>
+		<source>1.8</source>
+		<target>1.8</target>
+		<compilerArgument>-parameters</compilerArgument>
+	</configuration>
+</plugin>
+~~~
+
 [Plugin no Github](https://github.com/caelum/vraptor-java8).
 
 
@@ -96,6 +114,8 @@ Permite envio de e-mails.
 	<version>{{< version "vraptor-simplemail" >}}</version>
 </dependency>
 ~~~ 
+
+Com o VRaptor {{< version "vraptor" >}}, adicione também a versão 16.0.1 da dependência `com.google.guava:guava`, senão a aplicação não inicia.
 
 [Plugin no Github](https://github.com/caelum/vraptor-simplemail).
 
@@ -128,6 +148,8 @@ Controle dos erros de sua aplicação em tempo real com o envio de e-mail.
 	<version>{{< version "vraptor-error-control" >}}</version>
 </dependency>
 ~~~ 
+
+Este plugin usa o [Simple mail](#simple-mail), então ele também precisa da versão 16.0.1 do `com.google.guava:guava`.
 
 [Plugin no Github](https://github.com/caelum/vraptor-error-control).
 
@@ -193,6 +215,8 @@ Dashboard com varias ferramentas para seus projetos VRaptor.
 </dependency>
 ~~~ 
 
+Este plugin também precisa do plugin [VRaptor Hibernate](#vraptor-hibernate), declarado antes dele em seu `pom.xml`.
+
 [Plugin no Github](http://github.com/caelum/vraptor-dash).
 
 
@@ -208,6 +232,8 @@ Alternativa para controle de acesso (autorização) de seus métodos do controll
 	<version>{{< version "vraptor-authz" >}}</version>
 </dependency>
 ~~~ 
+
+Você precisa implementar as interfaces `AuthzInfo` e `Authorizator`, senão a aplicação não inicia.
 
 [Plugin no Github](https://github.com/Turini/vraptor-authz).
 
@@ -252,8 +278,27 @@ Paginação eficiente de seus dados do JPA/Hibernate.
 	<groupId>br.com.caelum.vraptor</groupId>
 	<artifactId>vraptor-paginator</artifactId>
 	<version>{{< version "vraptor-paginator" >}}</version>
+	<exclusions>
+		<exclusion>
+			<groupId>org.jboss.weld.servlet</groupId>
+			<artifactId>weld-servlet</artifactId>
+		</exclusion>
+		<exclusion>
+			<groupId>org.jboss.weld.se</groupId>
+			<artifactId>weld-se-core</artifactId>
+		</exclusion>
+	</exclusions>
 </dependency>
 ~~~ 
+
+Este plugin também precisa do plugin [VRaptor JPA](#vraptor-jpa), e desta configuração em seu `beans.xml`:
+
+~~~
+#!xml
+<alternatives>
+	<class>br.com.caelum.vraptor.paginator.orm.jpa.JPAPager</class>
+</alternatives>
+~~~
 
 [Plugin no Github](https://github.com/caelum/vraptor-paginator).
 
@@ -300,6 +345,8 @@ Extraia e defina rotas customizadas em um arquivo de `properties`.
 	<version>{{< version "vraptor-routes" >}}</version>
 </dependency>
 ~~~ 
+
+**Nota:** a última versão deste plugin não funciona com o VRaptor {{< version "vraptor" >}}, a aplicação não inicia.
 
 [Plugin no Github](https://github.com/caelum/vraptor-routes).
 

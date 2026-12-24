@@ -1,6 +1,6 @@
 vraptor = "4.2.2"
 "vraptor-jpa" = "4.0.5"
-"vraptor-hibernate" = "4.1.0"
+"vraptor-hibernate" = "4.0.4"
 "vraptor-java8" = "4.0.0.Final"
 "vraptor-simplemail" = "4.1.0-RC4"
 "vraptor-jodatime" = "4.1.0-RC3"

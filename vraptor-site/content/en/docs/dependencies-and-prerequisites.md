@@ -4,18 +4,24 @@ title: Dependencies and prerequisites
 
 # Dependencies and prerequisites
 
-VRaptor 4 depends directly on CDI, so it will work only in servers that support the version used. VRaptor 4.3 needs
-CDI 2.0, which is part of Java EE 8, and JDK 8 or higher.
+VRaptor 4 depends directly on CDI 1.1, so it will work only in servers that support
+this version of CDI, or higher like CDI 1.2. With its default dependencies you also need JDK 8, please read <a href="#jdk-8">this section</a>. JDK 11 or newer isn't supported: VRaptor doesn't start, because these JDKs no longer include JAXB.
 
-The Application Server already tested is WildFly 18.
+The Application Servers already supported and tested are:
+
+* Glassfish 4
+* WildFly 8.1 to 15
+
+On Glassfish 4.1, also create the file `WEB-INF/glassfish-web.xml` with `<class-loader delegate="false"/>`
+inside `<glassfish-web-app>`, because the server has an older version of Guava.
 
 And Servlet Containers supported are:
 
-* Tomcat 8.5 and 9 (+ Weld 3 jars)
-* Jetty 9.4 (+ Weld 3 jars)
+* Tomcat 7, 8.5 and 9 (+ Weld 2.1 and JSTL jars)
+* Jetty 9.3 and 9.4 (+ Weld 3.0 jars)
 
 To use the mentioned Servlet Containers its also necessary to add
-Weld jars and the following listener to your `web.xml` file to activate CDI:
+the <a href="#cdi">Weld jars</a> and the following listener to your `web.xml` file to activate CDI:
 
 ~~~
 #!xml
@@ -31,17 +37,64 @@ Application Servers) with this content:
 #!xml
 <?xml version="1.0" encoding="UTF-8"?>
 <beans xmlns="http://xmlns.jcp.org/xml/ns/javaee"
-	   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-	   xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee
-	   http://xmlns.jcp.org/xml/ns/javaee/beans_2_0.xsd"
-	   bean-discovery-mode="all" version="2.0">
-
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/beans_1_1.xsd"
+	version="1.1" bean-discovery-mode="all">
 </beans>
+~~~
+
+On Jetty, you also need the file `WEB-INF/jetty-web.xml`, which gives Weld access to the classes of the server:
+
+~~~
+#!xml
+<?xml version="1.0"?>
+<!DOCTYPE Configure PUBLIC "-//Jetty//Configure//EN" "http://www.eclipse.org/jetty/configure.dtd">
+<Configure class="org.eclipse.jetty.webapp.WebAppContext">
+	<Call name="prependServerClass"><Arg>-org.eclipse.jetty.</Arg></Call>
+</Configure>
 ~~~
 
 Some dependencies may differ between applications running in an Application Server
 or a Servlet Container. Dependencies from Java EE specification, such as CDI or
 Bean Validation, are not required if you are using an Application Server.
+
+# JDK 8
+
+On JDK 8, VRaptor needs at least this version of Javassist, because the previous
+versions don't support Java 8 bytecode. It's already the default dependency since
+VRaptor 4.0.1:
+
+~~~
+#!xml
+<dependency>
+	<groupId>org.javassist</groupId>
+	<artifactId>javassist</artifactId>
+	<version>3.18.1-GA</version>
+</dependency>
+~~~
+
+**Note**: If you are using Wildfly, try to use 8.1+ versions, because Javassist
+is already provided by the server. So even defining the dependency in your
+application, it won't be used by the application. If you can't update to 8.1+,
+an alternative is to update the module directly in the server.
+
+If your classes use lambdas, also add Paranamer 2.8. With the version 2.7, the default one, the
+application doesn't start when a controller has a lambda and a method with parameters:
+
+~~~
+#!xml
+<dependency>
+	<groupId>com.thoughtworks.paranamer</groupId>
+	<artifactId>paranamer</artifactId>
+	<version>2.8</version>
+</dependency>
+~~~
+
+If you still need JDK 7, add the version 1.0.0 of the dependency `br.com.caelum:iogi`, because the
+version 1.0.1, the default one, was compiled for Java 8. File uploads need JDK 8, because
+<a href="#commons-fileupload">commons-fileupload</a> 1.6.0 was compiled for it too.
+
+You may also need to add the <a href="/en/docs/plugins/#vraptor-java-8">VRaptor Java 8</a> plugin to your project.
 
 ## Maven
 
@@ -73,8 +126,8 @@ will build its structure as a WAR:
 
 If you don't want to use Maven (or any build tool integrated with Maven
 repositories), you can create a project in your prefered IDE and add
-VRaptor's jar and its dependencies. All the required jars to use VRaptor are
-available in a `zip` file in our <a href="/en/download">downloads page</a>.
+VRaptor's jar and its dependencies. The jar and the `pom` file that lists its
+dependencies are available in our <a href="/en/download">downloads page</a>.
 
 ### CDI
 
@@ -87,25 +140,19 @@ If you are using a Servlet Container (such as Tomcat or Jetty), you need to add 
 <dependency>
 	<groupId>org.jboss.weld.servlet</groupId>
 	<artifactId>weld-servlet-core</artifactId>
-	<version>3.0.4.Final</version>
-	<exclusions>
-		<exclusion>
-			<artifactId>weld-jsf</artifactId>
-			<groupId>org.jboss.weld.module</groupId>
-		</exclusion>
-		<exclusion>
-			<artifactId>weld-probe-core</artifactId>
-			<groupId>org.jboss.weld.probe</groupId>
-		</exclusion>
-	</exclusions>
+	<version>2.1.2.Final</version>
 </dependency>
 
 <dependency>
 	<groupId>org.jboss.weld</groupId>
 	<artifactId>weld-core-impl</artifactId>
-	<version>3.0.4.Final</version>
+	<version>2.1.2.Final</version>
 </dependency>
 ~~~
+
+On Jetty, use the version 3.0.5.Final of both. On Tomcat, keep 2.1.2.Final: with Weld 2.2.1 to 3.0.3,
+VRaptor ignores some of its JSON and XML converters, such as the `Calendar` ones. This also happens on
+WildFly 8.2 to 12 and Glassfish 4.1, which include these versions of Weld.
 
 **Warning**: avoid using the artifact `org.jboss.weld.servlet:weld-servlet`.
 because contains a lot of unecessary classes to boot a VRaptor
@@ -113,6 +160,19 @@ application. Particularly, this artifact contains a **copy** of whole guava
 code, which is already a dependency of VRaptor. This may cause several
 conflicts between classes of this two artifacts (which can cause typical
 classloader problems such as `NoSuchMethodError`s).
+
+### JSTL
+
+VRaptor also needs JSTL, which Tomcat doesn't include. Without it, requests with parameters fail. On Tomcat, also add:
+
+~~~
+#!xml
+<dependency>
+	<groupId>javax.servlet</groupId>
+	<artifactId>jstl</artifactId>
+	<version>1.2</version>
+</dependency>
+~~~
 
 ## Logging
 
@@ -131,7 +191,7 @@ want to use it, you need to add the following dependency:
 <dependency>
 	<groupId>org.slf4j</groupId>
 	<artifactId>slf4j-log4j12</artifactId>
-	<version>1.7.5</version> <!-- or the latest version avaiable -->
+	<version>1.7.5</version>
 </dependency>
 ~~~ 
 
@@ -172,12 +232,12 @@ you is running in domain mode):
 ~~~
  
 But if you want to use configuration inside your application, you can
-tell to Wildfly to read this configuration from your deployment:
+tell to Wildfly to read this configuration from your deployment (this is the default value):
  
 ~~~
 #!xml
 <subsystem xmlns="urn:jboss:domain:logging:2.0">
-	<use-deployment-logging-config value="false"/>
+	<use-deployment-logging-config value="true"/>
 	<!-- other content -->
 </subsystem>
 ~~~ 
@@ -185,9 +245,9 @@ tell to Wildfly to read this configuration from your deployment:
 ## XStream and Gson
 
 XStream and Gson are used to serialize/deserialize XML and JSON
-respectively. Both libraries are optional, so if you don't need to use
-serializing/deserializing capabilities, you can exclude those dependencies,
-since it's already included as default.
+respectively. Both are already included as default. If you don't need to use
+JSON serializing/deserializing capabilities, you can exclude Gson. Don't exclude
+XStream, because VRaptor doesn't start without it.
 
 This is the XStream dependency:
 
@@ -196,7 +256,7 @@ This is the XStream dependency:
 <dependency>
 	<groupId>com.thoughtworks.xstream</groupId>
 	<artifactId>xstream</artifactId>
-	<version>1.4.10</version>
+	<version>1.4.7</version>
 </dependency>
 ~~~ 
 
@@ -207,7 +267,7 @@ And this is the Gson dependency:
 <dependency>
 	<groupId>com.google.code.gson</groupId>
 	<artifactId>gson</artifactId>
-	<version>2.8.9</version>
+	<version>2.2.4</version>
 </dependency>
 ~~~ 
 
@@ -256,31 +316,14 @@ information usually create a custom annotation to store parameters names. In
 JAX-WS, for example, it's common to find a resource method such as `void add
 (@WebParam(name="customer") Customer customer)`.
 
-VRaptor use the <a href="http://paranamer.codehaus.org/">Paranamer</a>
+VRaptor use the <a href="https://github.com/paul-hammant/paranamer">Paranamer</a>
 framework which is capable of extracting parameters information through pre
 compilation of your code or from debug bytecode, avoiding the use of
 annotations. Some of VRaptor's developers are also contributors of Paranamer.
 
-It is worth mentioning that if you pack your
-war file with version lower than 2.8 you may have problem with converts as per
-example:
-
-java.lang.IllegalStateException: Converter class br.com.caelum.vraptor.converter.ByteConverter
-
-~~~
-#!xml
-<dependency>
-	<groupId>com.thoughtworks.paranamer</groupId>
-	<artifactId>paranamer</artifactId>
-	<version>2.8</version>
-	<exclusions>
-		<exclusion>
-			<groupId>org.mockito</groupId>
-			<artifactId>mockito-all</artifactId>
-		</exclusion>
-	</exclusions>
-</dependency>
-~~~
+So your code must be compiled with debug information, which is the default in Maven, or have `@Named` in
+all parameters. The `-parameters` option of Java 8 only works with the
+<a href="/en/docs/plugins/#vraptor-java-8">VRaptor Java 8</a> plugin.
 
 ## Commons-fileupload
 
@@ -302,8 +345,8 @@ to add `commons-io` library to the classpath.
 ## Iogi
 
 **Iogi** is a library used internally in VRaptor to inject http request
-parameters. Iogi is responsible for building the beans that you receive in
-controller methods. The great benefit of Iogi is that it is capable of
+parameters.  Iogi is responsible for building the beans that you receive in
+controller methods.  The great benefit of Iogi is that it is capable of
 building imutable classes, without the need of **setters**. Iogi is also capable
 of building your beans trough setters.
 

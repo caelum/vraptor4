@@ -182,7 +182,7 @@
 			<plugin>
 				<groupId>org.eclipse.jetty</groupId>
 				<artifactId>jetty-maven-plugin</artifactId>
-				<version>9.1.1.v20140108</version>
+				<version>9.4.58.v20250814</version>
 				<configuration>
 					<webApp>
 						<contextPath>/${project.build.finalName}</contextPath>
@@ -230,20 +230,4 @@
 			</plugin>
 		</plugins>
 	</build>
-	
-	<profiles>
-
-		<profile>
-			<id>wildfly</id>
-			<build>
-				<plugins>
-					<plugin>
-						<groupId>org.wildfly.plugins</groupId>
-						<artifactId>wildfly-maven-plugin</artifactId>
-						<version>1.0.2.Final</version>
-					</plugin>
-				</plugins>
-			</build>
-		</profile>
-	</profiles>
 </project>

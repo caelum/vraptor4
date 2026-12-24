@@ -26,6 +26,10 @@
 			<version>${weld.version}</version>
 			<exclusions>
 				<exclusion>
+					<artifactId>jboss-el-api_3.0_spec</artifactId>
+					<groupId>org.jboss.spec.javax.el</groupId>
+				</exclusion>
+				<exclusion>
 					<artifactId>weld-jsf</artifactId>
 					<groupId>org.jboss.weld.module</groupId>
 				</exclusion>
@@ -40,6 +44,12 @@
             <groupId>org.jboss.weld</groupId>
             <artifactId>weld-core-impl</artifactId>
             <version>${weld.version}</version>
+			<exclusions>
+				<exclusion>
+					<artifactId>jboss-el-api_3.0_spec</artifactId>
+					<groupId>org.jboss.spec.javax.el</groupId>
+				</exclusion>
+			</exclusions>
         </dependency>
 
 		<dependency>
@@ -80,6 +90,11 @@
 		<finalName>vraptor-blank-project</finalName>
 		<outputDirectory>${basedir}/src/main/webapp/WEB-INF/classes</outputDirectory>
 		<plugins>
+			<plugin>
+				<groupId>org.eclipse.jetty</groupId>
+				<artifactId>jetty-maven-plugin</artifactId>
+				<version>9.4.58.v20250814</version>
+			</plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-compiler-plugin</artifactId>

@@ -22,6 +22,9 @@
 				<include>README*</include>
 				<include>LICENSE*</include>
 			</includes>
+			<excludes>
+				<exclude>src/main/webapp/WEB-INF/classes/**</exclude>
+			</excludes>
 		</fileSet>
 	</fileSets>
 </assembly>

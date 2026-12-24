@@ -20,9 +20,20 @@ docker run --rm -u "$(id -u):$(id -g)" -v "$PWD":/project \
 
 # Publishing
 
-`.github/workflows/site.yml` builds the site for every pull request that changes it, and publishes it when the change reaches `master`. So `master` must always describe the **latest final release**. Keep the documentation of unreleased features on a branch until the release.
+`.github/workflows/site.yml` builds the site for every change to it, and publishes it only from the `website` branch:
 
-After a release, change the version of VRaptor in `data/versions.toml`, and the version and checksum of the Javadoc in `.github/workflows/site.yml`.
+* `website` describes the **latest final release**. Every change to the site pushed there goes live. Correct the published pages there, then merge `website` into `master` so that the next release has the correction too.
+* `master` describes the **next release**. Document new features there, together with the code.
+
+After a release, on `master`, change the version of VRaptor in `data/versions.toml`, and the version and checksum of the Javadoc in `.github/workflows/site.yml`. Then publish it by moving `website` to that commit, before `master` documents anything newer:
+
+```bash
+git push origin master:website
+```
+
+Git refuses this push if `website` has a correction that `master` doesn't. Merge `website` into `master` and try again.
+
+In the repository settings, the source of Pages must be *GitHub Actions*. If there is a `github-pages` environment, it must also allow deployments from the `website` branch.
 
 # Writing
 

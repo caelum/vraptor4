@@ -4,13 +4,12 @@ Before release we should:
 
 After release a new version of VRaptor, we should:
 
-* Upload core, blank-project (dist + eclipse dist files) and musicjungle zips to bintray:
-
-bintray.com/caelum/VRaptor4/br.com.caelum.vraptor
+* Attach the core, blank-project and musicjungle zips to the release on GitHub
 
 * Update blank-project and musicjungle pom (using the new version)
 
-* Update vraptor-site download pages (both pt and en)
+* Update the version of VRaptor in vraptor-site/data/versions.toml, and the version and checksum of the Javadoc in
+  .github/workflows/site.yml
 
 * Update and release the most frequently used plugins:
 
@@ -26,7 +25,10 @@ bintray.com/caelum/VRaptor4/br.com.caelum.vraptor
 	vraptor-authz
 	vraptor-shiro
 
-* Update plugin versions on vraptor-site (both pt and en)
+* Update plugin versions in vraptor-site/data/versions.toml
+
+* Move the website branch to that commit to publish the site (see vraptor-site/README.md). To publish the version of a
+  plugin released after that, change it on the website branch
 
 * notify users about the new release (by mail, guj or caelum's blog)
 

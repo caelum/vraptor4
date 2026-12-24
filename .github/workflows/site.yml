@@ -1,0 +1,62 @@
+name: Site
+
+on:
+  push:
+    branches: [website, master]
+    paths: ['vraptor-site/**', '.github/workflows/site.yml']
+  pull_request:
+    paths: ['vraptor-site/**', '.github/workflows/site.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build
+        # hugo v0.171.2
+        run: |
+          mkdir -m 777 public
+          docker run --rm --network none -v "$PWD/vraptor-site:/project:ro" -v "$PWD/public:/public" \
+            ghcr.io/gohugoio/hugo@sha256:bd355c16cf540a47177e25ec832ab7588dc0d322b724e64987e5bbd880ba49ae \
+            build --noBuildLock --panicOnWarning --destination /public
+
+      - name: Add the Javadoc of the latest release
+        env:
+          VERSION: 4.2.2
+          SHA256: 7b2f4988d977f46b73ba5beb5d98ce6dc0f04fde6224d5e2c9fd8bc60b7b000d
+        run: |
+          curl -fsSL --retry 5 --retry-all-errors -o javadoc.jar \
+            "https://repo1.maven.org/maven2/br/com/caelum/vraptor/$VERSION/vraptor-$VERSION-javadoc.jar"
+          echo "$SHA256  javadoc.jar" | sha256sum -c
+          unzip -q javadoc.jar -x 'META-INF/*' -d public/javadoc
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        if: github.ref == 'refs/heads/website'
+        with:
+          path: public
+
+  publish:
+    if: github.ref == 'refs/heads/website'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

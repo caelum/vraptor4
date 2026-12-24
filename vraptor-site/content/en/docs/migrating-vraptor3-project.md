@@ -4,14 +4,14 @@ title: Migrating from VRaptor 3
 
 # Migrating from a VRaptor 3 project
 
-## Java 8 and CDI 1.1
+## Java 8 and CDI 2.0
 
-To use VRaptor you need a JDK 8 and an Application Server or Servlet Container that supports Servlets 3.0 or newer. You can see which ones [here](/en/docs/dependencies-and-prerequisites).
+To use VRaptor you need a JDK 8 and an Application Server or Servlet Container that supports Servlets 3.1 or newer. You can see which ones [here](/en/docs/dependencies-and-prerequisites).
 
 
 ## Beans.xml
 
-VRaptor now uses CDI as its container, so your project needs a `META-INF/beans.xml` file for CDI to scan your classes. If you use Maven, add it to `/src/main/resources/META-INF`. You can use the [beans.xml of our blank-project](https://github.com/caelum/vraptor4/blob/vraptor-parent-4.2.2/vraptor-blank-project/src/main/resources/META-INF/beans.xml) as an example.
+VRaptor now uses CDI as its container, so your project needs a `META-INF/beans.xml` file for CDI to scan your classes. If you use Maven, add it to `/src/main/resources/META-INF`. You can use the [beans.xml of our blank-project](https://github.com/caelum/vraptor4/blob/vraptor-parent-{{< version "vraptor" >}}/vraptor-blank-project/src/main/resources/META-INF/beans.xml) as an example.
 
 ## IoC Containers
 

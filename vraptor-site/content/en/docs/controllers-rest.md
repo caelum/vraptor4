@@ -488,7 +488,7 @@ public void add(Customer customer) throws DuplicatedCustomerException {
 }
 ~~~
 
-This only works with checked exceptions: the ones that extend `RuntimeException` aren't handled by `Result.on(...)`.
+This works with checked and unchecked exceptions.
 
 Anytime you use `Result.on(...)` like that, the exception handler will intercept your exception and leave it accessible as a request attribute named `exception`.  This means that in your `form.jsp`, for instance, you can do something like:
 

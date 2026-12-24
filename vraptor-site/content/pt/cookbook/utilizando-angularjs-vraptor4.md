@@ -8,10 +8,10 @@ Hoje vamos criar um aplicativo simples de tarefas para exemplificar como o Angul
 
 Você pode acessar o [vraptor-blank-project-angular](https://github.com/angeliski/vraptor-blank-project-angular) para visualizar o fonte final. Esse projeto vai partir do vraptor-blank-project(disponível no [repositório oficial](https://github.com/caelum/vraptor4/tree/vraptor-parent-{{< version "vraptor" >}}/vraptor-blank-project)).
 
-O primeiro passo é baixar o vraptor-blank-project, você pode executar `mvn package` na raiz do projeto e copiar o `war` gerado para a pasta `webapps` de um Tomcat 9. Aqui valem algumas observações:
+O primeiro passo é baixar o vraptor-blank-project, você pode executá-lo com o comando `mvn jetty:run` na raiz do projeto. Aqui valem algumas observações:
 
  - Você pode ter um problema com relação a versão do projeto blank, pois ela diz respeito a um snapshot, então talvez seja necessário alterar o version do projeto blank para a ultima versão disponível do VRaptor.
- - O comando `mvn tomcat7:run` não funciona com o JDK 8. Vale a pena dar uma olhada [nessa thread](https://groups.google.com/forum/#!topic/caelum-vraptor/sYwCOX0ICWw) do grupo, relacionada ao plugin do tomcat.
+ - Evite o comando `mvn tomcat7:run`, pois ele deixa vazios os links criados com o `linkTo`. Vale a pena dar uma olhada [nessa thread](https://groups.google.com/forum/#!topic/caelum-vraptor/sYwCOX0ICWw) do grupo, relacionada ao plugin do tomcat.
 
 Beleza! Tudo certo, nosso projeto está rodando, então vamos começar a programar!
 Primeiro disponibilizamos o lado do servidor da nossa aplicação. Vamos começar criando uma classe para representar nossa tarefa:

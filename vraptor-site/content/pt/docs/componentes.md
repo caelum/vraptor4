@@ -38,7 +38,7 @@ public class ClienteDao {
 
 O construtor padrão é necessário para que o CDI consiga gerenciar esta classe.
 
-Todos os componentes do VRaptor são gerenciados pelo CDI (Context Dependency Injection) do Java EE 7. Desta forma todas as funcionalidades presentes no CDI estão presentes no VRaptor. 
+Todos os componentes do VRaptor são gerenciados pelo CDI (Context Dependency Injection) do Java EE 8. Desta forma todas as funcionalidades presentes no CDI estão presentes no VRaptor. 
 
 Nos links abaixo você pode obter mais informações sobre o CDI:
 
@@ -419,7 +419,7 @@ Se você quiser que todas as requisições da sua aplicação sejam de um encodi
 </context-param>
 ~~~ 
 
-Assim, todas as suas páginas e dados passados para formulário usarão o encoding UTF-8, evitando problemas de acentuação. Isso não se aplica ao JSON enviado no corpo da requisição, que é lido como UTF-8, a não ser que a requisição tenha o header `Accept-Charset`.
+Assim, todas as suas páginas e dados passados para formulário usarão o encoding UTF-8, evitando problemas de acentuação. Isso não se aplica ao JSON enviado no corpo da requisição, que é lido com o charset do header `Content-Type`, ou como UTF-8 se ele não tiver um.
 
 
 ## Instanciando apenas parâmetros presentes no request
@@ -458,7 +458,5 @@ if (tentativa.failed()) {
 	lidaComResultado(tentativa.result());
 }
 ~~~
-
-Esse exemplo usa um lambda do Java 8. Para usar lambdas nos seus controllers, adicione `com.thoughtworks.paranamer:paranamer:2.8` ao seu projeto: com a versão 2.7, que o VRaptor usa por padrão, a aplicação pode não iniciar.
 
 Essa classe é especialmente útil para compor diferentes trechos de código que lançam exceptions.

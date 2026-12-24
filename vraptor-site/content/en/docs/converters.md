@@ -208,15 +208,12 @@ All of VRaptor's `Converter`s have `LIBRARY_BEFORE` priority.
 
 ## Overriding custom JSON and XML converters
 
-You can also customize the Date pattern by implementing your own CustomDateGsonConverter and overriding the method `getFormat()`. Your class must repeat the interfaces of `DateGsonConverter`, because VRaptor uses them to find the type to convert:
+You can also customize the Date pattern by implementing your own CustomDateGsonConverter and overriding the method `getFormat()`:
 
 ~~~
 #!java
 @Specializes
-@Alternative
-@Priority(Interceptor.Priority.LIBRARY_BEFORE)
-public class CustomDateGsonConverter extends DateGsonConverter
-		implements JsonSerializer<Date>, JsonDeserializer<Date> {
+public class CustomDateGsonConverter extends DateGsonConverter {
 
 	@Override
 	protected DateFormat getFormat() {
@@ -229,8 +226,6 @@ To convert your own types, implement `JsonSerializer` or `JsonDeserializer` from
 
 ~~~
 #!java
-@Alternative
-@Priority(Interceptor.Priority.APPLICATION)
 public class MoneySerializer implements JsonSerializer<Money> {
 
 	@Override
@@ -240,4 +235,4 @@ public class MoneySerializer implements JsonSerializer<Money> {
 }
 ~~~
 
-**Warning**: all these converters work together with Weld 2.1. With Weld 2.2.1 to 3.0.3, VRaptor uses only one class for each of these interfaces, the one with the highest priority. In this example, dates would no longer be written with `DateGsonConverter`.
+If more than one class converts the same type, VRaptor uses the one from your application instead of its own. Between two of yours, the one with `@Alternative` wins, and then the one with the highest `@Priority`.

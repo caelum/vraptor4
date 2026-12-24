@@ -4,7 +4,7 @@ title: Using @ConversationScoped on VRaptor 4
 
 # Using @ConversationScoped on VRaptor 4
 
-VRaptor in its 4th version uses CDI 1.1. And one of the things to be considered when using CDI is the scope of your managed objects. We should always choose carefully the bean scope, since using a `@RequestScoped` where an `@ApplicationScoped` is required can be a disaster.
+VRaptor in its 4th version uses CDI 2.0. And one of the things to be considered when using CDI is the scope of your managed objects. We should always choose carefully the bean scope, since using a `@RequestScoped` where an `@ApplicationScoped` is required can be a disaster.
 
 A very useful CDI scope is `@ConversationScoped`, that allows us a greater and more flexible control according to our needs. The application presented in this tutorial is available on GitHub [ScoreCDI](https://github.com/angeliski/ScoreCDI) in portuguese.
 

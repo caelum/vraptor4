@@ -455,7 +455,7 @@ public void adicionar(Cliente cliente) throws ClienteJaExisteException {
 }
 ~~~
 
-Isso só funciona com checked exceptions: as exceções que estendem `RuntimeException` não são tratadas pelo `Result.on(...)`.
+Isso funciona com checked e unchecked exceptions.
 
 Sempre que você utilizar o `Result.on(...)` dessa forma, o exception handler vai interceptar sua exceção e deixá-la acessível como um atributo da request, chamado `exception`. Isso significa que em seu `formulario.jsp`, por exemplo, você poderá fazer algo como:
 

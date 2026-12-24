@@ -36,7 +36,7 @@ To start, create a maven web project using your favorite IDE. Open the Maven con
         <dependency>
             <groupId>br.com.caelum</groupId>
             <artifactId>vraptor</artifactId>
-            <version>{{< version "vraptor" >}}</version>
+            <version>4.2.2</version> <!-- the last version that supports WildFly 8 -->
         </dependency>
         <dependency>
             <groupId>br.com.caelum.vraptor</groupId>

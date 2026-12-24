@@ -9,10 +9,10 @@ In this cookbook we will create a simple Todo application to exemplify how the A
 You can access the final source code here: [vraptor-blank-project-angular](https://github.com/angeliski/vraptor-blank-project-angular);
 That project is based in the vraptor-blank-project(avaliable in [official repository](https://github.com/caelum/vraptor4/tree/vraptor-parent-{{< version "vraptor" >}}/vraptor-blank-project)).
 
-The first step is download the vraptor-blank-project. You can run `mvn package` in the root project folder and copy the generated `war` to the `webapps` folder of a Tomcat 9. Some observations:
+The first step is download the vraptor-blank-project. You can run that with just a command line `mvn jetty:run` in the root project folder. Some observations:
 
 - You can have problem with relation the project version, because the version is a snapshot. So, maybe is necessary change the blank project version to the last VRaptor available version.
-- The command `mvn tomcat7:run` doesn't work with JDK 8. Look the [discussion](https://groups.google.com/forum/#!topic/caelum-vraptor/sYwCOX0ICWw) about tomcat plugin.
+- Avoid the command `mvn tomcat7:run`, because it renders the links created with `linkTo` empty. Look the [discussion](https://groups.google.com/forum/#!topic/caelum-vraptor/sYwCOX0ICWw) about tomcat plugin.
 
 Ok! Our project is running, so let's begin program!
 First we make available the server side application. Let's start creating the class to representing our Todo Object:

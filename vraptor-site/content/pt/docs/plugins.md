@@ -6,7 +6,25 @@ title: Plugins
 
 Plugins são complementos ao VRaptor. Eles são úteis para situações como acessar um banco de dados usando JPA ou Hibernate, enviar emails, segurança etc.
 
-Os plugins são projetos separados, e a maioria teve sua última versão lançada entre 2014 e 2018.
+Os plugins são projetos separados, e a maioria teve sua última versão lançada entre 2014 e 2018. Alguns trazem versões antigas do CDI e do Jandex, e o VRaptor não inicia com elas. Para evitar isso, defina estas versões no seu `pom.xml`:
+
+~~~
+#!xml
+<dependencyManagement>
+	<dependencies>
+		<dependency>
+			<groupId>javax.enterprise</groupId>
+			<artifactId>cdi-api</artifactId>
+			<version>2.0</version>
+		</dependency>
+		<dependency>
+			<groupId>org.jboss</groupId>
+			<artifactId>jandex</artifactId>
+			<version>2.0.5.Final</version>
+		</dependency>
+	</dependencies>
+</dependencyManagement>
+~~~
 
 ## VRaptor JPA
 
@@ -115,8 +133,6 @@ Permite envio de e-mails.
 </dependency>
 ~~~ 
 
-Com o VRaptor {{< version "vraptor" >}}, adicione também a versão 16.0.1 da dependência `com.google.guava:guava`, senão a aplicação não inicia.
-
 [Plugin no Github](https://github.com/caelum/vraptor-simplemail).
 
 
@@ -148,8 +164,6 @@ Controle dos erros de sua aplicação em tempo real com o envio de e-mail.
 	<version>{{< version "vraptor-error-control" >}}</version>
 </dependency>
 ~~~ 
-
-Este plugin usa o [Simple mail](#simple-mail), então ele também precisa da versão 16.0.1 do `com.google.guava:guava`.
 
 [Plugin no Github](https://github.com/caelum/vraptor-error-control).
 
@@ -298,6 +312,16 @@ Este plugin também precisa do plugin [VRaptor JPA](#vraptor-jpa), e desta confi
 <alternatives>
 	<class>br.com.caelum.vraptor.paginator.orm.jpa.JPAPager</class>
 </alternatives>
+~~~
+
+Em um Servlet Container, adicione também ao seu `web.xml`, para que o Weld aplique essa configuração ao plugin:
+
+~~~
+#!xml
+<context-param>
+	<param-name>org.jboss.weld.environment.servlet.archive.isolation</param-name>
+	<param-value>false</param-value>
+</context-param>
 ~~~
 
 [Plugin no Github](https://github.com/caelum/vraptor-paginator).

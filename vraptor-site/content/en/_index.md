@@ -96,7 +96,7 @@ It is done! Now you may just access [localhost:8080/home](http://localhost:8080/
 
   <li class="injection">
     <strong>CDI</strong>
-    <p>Take advantage of the powerful Java EE 7 CDI (Context Dependency Injection) specification.</p>
+    <p>Take advantage of the powerful Java EE 8 CDI (Context Dependency Injection) specification.</p>
   </li>
 
   <li class="docs">

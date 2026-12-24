@@ -4,19 +4,14 @@ title: Dependências e pré-requisitos
 
 # Dependências e pré-requisitos
 
-O VRaptor 4 depende diretamente do CDI versão 1.1, portanto só funcionará nos servidores que suportem essa versão do CDI ou superior como CDI 1.2. Com as dependências padrão, também é necessário possuir JDK 8, não deixe de conferir <a href="#jdk-8">este tópico</a>. O JDK 11 ou mais novo não é suportado: o VRaptor não inicia, pois esses JDKs não incluem mais o JAXB.
+O VRaptor 4.3 depende diretamente do CDI 2.0, que faz parte do Java EE 8, portanto só funcionará nos servidores que suportem essa versão do CDI. Também é necessário possuir o JDK 8. O JDK 11 ou mais novo não é suportado: o VRaptor não inicia, pois esses JDKs não incluem mais o JAXB.
 
-Os Servidores de Aplicações já testados e suportados são:
-
-* Glassfish 4
-* WildFly 8.1 a 15
-
-No Glassfish 4.1, crie também o arquivo `WEB-INF/glassfish-web.xml` com `<class-loader delegate="false"/>` dentro de `<glassfish-web-app>`, pois o servidor possui uma versão mais antiga do Guava.
+O Servidor de Aplicações já testado é o WildFly 18.
 
 E os Servlet Containers suportados são:
 
-* Tomcat 7, 8.5 e 9 (+ jars do Weld 2.1 e da JSTL)
-* Jetty 9.3 e 9.4 (+ jars do Weld 3.0)
+* Tomcat 8.5 e 9 (+ jars do Weld 3 e da JSTL)
+* Jetty 9.4 (+ jars do Weld 3)
 
 Ao usar um Servlet Container como o Tomcat ou Jetty, é preciso adicionar os <a href="#cdi">jars do Weld</a>, além do seguinte listener em seu `web.xml`, para que seja possível ativar o CDI:
 
@@ -34,8 +29,8 @@ E o arquivo `beans.xml`, que é opcional se você estiver usando um Application 
 <?xml version="1.0" encoding="UTF-8"?>
 <beans xmlns="http://xmlns.jcp.org/xml/ns/javaee"
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-	xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/beans_1_1.xsd"
-	version="1.1" bean-discovery-mode="all">
+	xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/beans_2_0.xsd"
+	version="2.0" bean-discovery-mode="all">
 </beans>
 ~~~
 
@@ -53,35 +48,7 @@ No Jetty você também precisa do arquivo `WEB-INF/jetty-web.xml`, que dá ao We
 
 Algumas dependências podem variar se você usa um Application Server ou um Servlet Container. Pacotes da especificação, como o CDI ou Bean Validation, não são necessários quando você usa um Application Server.
 
-# JDK 8
-
-No JDK 8, o VRaptor precisa pelo menos desta versão do Javassist, pois as anteriores não possuem suporte ao bytecode gerado pelo Java 8. A partir do VRaptor 4.0.1 ela já é a dependência padrão:
-
-~~~
-#!xml
-<dependency>
-	<groupId>org.javassist</groupId>
-	<artifactId>javassist</artifactId>
-	<version>3.18.1-GA</version>
-</dependency>
-~~~
-
-**Nota**: Se você usa Wildfly, tente usar a versão 8.1 ou superior, pois o Javassist já é disponibilizado nos módulos do servidor. Sendo assim mesmo que você defina a dependência na aplicação, ela será ignorada. Uma alternativa, se você não pode usar a versão 8.1 ou superior, é atualizar o módulo direto no servidor.
-
-Se suas classes usam lambdas, adicione também o Paranamer 2.8. Com a versão 2.7, que é a padrão, a aplicação não inicia quando um controller tem um lambda e um método com parâmetros:
-
-~~~
-#!xml
-<dependency>
-	<groupId>com.thoughtworks.paranamer</groupId>
-	<artifactId>paranamer</artifactId>
-	<version>2.8</version>
-</dependency>
-~~~
-
-Se você ainda precisa do JDK 7, adicione a versão 1.0.0 da dependência `br.com.caelum:iogi`, pois a versão 1.0.1, que é a padrão, foi compilada para o Java 8. O upload de arquivos precisa do JDK 8, pois o <a href="#commons-fileupload">commons-fileupload</a> 1.6.0 também foi compilado para ele.
-
-Você pode precisar também adicionar o plugin <a href="/pt/docs/plugins/#vraptor-java-8">VRaptor Java 8</a> ao seu projeto.
+Para usar as classes do `java.time` nos seus controllers, adicione o plugin <a href="/pt/docs/plugins/#vraptor-java-8">VRaptor Java 8</a> ao seu projeto.
 
 ## Maven
 
@@ -121,17 +88,15 @@ Caso você utilize um Servlet Container (como o Tomcat ou Jetty), você precisar
 <dependency>
 	<groupId>org.jboss.weld.servlet</groupId>
 	<artifactId>weld-servlet-core</artifactId>
-	<version>2.1.2.Final</version>
+	<version>3.0.4.Final</version>
 </dependency>
 
 <dependency>
 	<groupId>org.jboss.weld</groupId>
 	<artifactId>weld-core-impl</artifactId>
-	<version>2.1.2.Final</version>
+	<version>3.0.4.Final</version>
 </dependency>
 ~~~
-
-No Jetty, use a versão 3.0.5.Final dos dois. No Tomcat, mantenha a 2.1.2.Final: com o Weld 2.2.1 a 3.0.3, o VRaptor ignora alguns de seus conversores de JSON e XML, como os de `Calendar`. Isso também acontece no WildFly 8.2 a 12 e no Glassfish 4.1, que incluem essas versões do Weld.
 
 **Observação importante**: evite usar o artefato `org.jboss.weld.servlet:weld-servlet`. Este artefato contém todas as classes necessárias, porém contém mais classes do que é preciso para subir a sua aplicação. Em particular, o `weld-servlet` contém uma **cópia** de todo o código do guava, que já é dependência do VRaptor, o que pode gerar conflitos entre as classes dos dois artefatos.
 
@@ -208,7 +173,7 @@ Porém se você preferir usar as configurações dentro de sua aplicação usand
 
 ## XStream e Gson
 
-São utililizadas para serialização e deserialização XML e JSON respectivamente. Atualmente elas já vêm com a dependência do VRaptor no Maven e você não precisa declarar as dependências. Se você não usar os recursos de serialização e deserialização de JSON, você pode remover o Gson do classpath. Não remova o XStream, pois o VRaptor não inicia sem ele.
+São utililizadas para serialização e deserialização XML e JSON respectivamente. Atualmente elas já vêm com a dependência do VRaptor no Maven e você não precisa declarar as dependências. Se você não usar os recursos de serialização e deserialização de JSON, você pode remover o Gson do classpath. Se não usar os de XML, pode remover o XStream.
 
 Para XStream:
 
@@ -217,7 +182,7 @@ Para XStream:
 <dependency>
 	<groupId>com.thoughtworks.xstream</groupId>
 	<artifactId>xstream</artifactId>
-	<version>1.4.7</version>
+	<version>1.4.10</version>
 </dependency>
 ~~~ 
 
@@ -228,13 +193,13 @@ E para o Gson
 <dependency>
 	<groupId>com.google.code.gson</groupId>
 	<artifactId>gson</artifactId>
-	<version>2.2.4</version>
+	<version>2.8.9</version>
 </dependency>
 ~~~ 
 
 ## Bean Validation
 
-Se você usa um servidor de aplicações não é necessário adicionar a dependência do *Bean Validation*, pois já está incluído no Java EE 7. Porém se você usar apenas um _servlet container_, é necessário adicionar alguma implementação, como o *Hibernate validator*, em seu projeto incluindo o artefato:
+Se você usa um servidor de aplicações não é necessário adicionar a dependência do *Bean Validation*, pois já está incluído no Java EE 8. Porém se você usar apenas um _servlet container_, é necessário adicionar alguma implementação, como o *Hibernate validator*, em seu projeto incluindo o artefato:
 
 ~~~
 #!xml

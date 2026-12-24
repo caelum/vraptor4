@@ -95,7 +95,7 @@ documentação](/pt/docs/guia-de-1-minuto).
 
   <li class="injection">
     <strong>CDI</strong>
-    <p>Tire proveito da poderosa especificação CDI (Context Dependency Injection) do Java EE 7.</p>
+    <p>Tire proveito da poderosa especificação CDI (Context Dependency Injection) do Java EE 8.</p>
   </li>
 
   <li class="docs">

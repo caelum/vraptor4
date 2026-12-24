@@ -39,7 +39,7 @@ public class CustomerDao {
 ~~~ 
 
 Every component from VRaptor is managed by CDI (Context Dependency Injection)
-from Java EE 7. Therefore, all capabilities implemented by CDI are present in
+from Java EE 8. Therefore, all capabilities implemented by CDI are present in
 VRaptor.
 
 For more information about CDI, check the [Java EE 7
@@ -460,7 +460,7 @@ avoiding encoding inconsistencies, you can set this parameter on your web.xml.
 ~~~ 
 
 This way all of your pages and form data will use the UTF-8. This doesn't apply to JSON
-sent in the request body, which is read as UTF-8 unless the request has an `Accept-Charset` header.
+sent in the request body, which is read with the charset of the `Content-Type` header, or as UTF-8 if it has none.
 
 
 ## Instantiating only request present parameters
@@ -499,7 +499,5 @@ if (attempt.failed()) {
 	handleResult(attempt.result());
 }
 ~~~
-
-This example uses a lambda from Java 8. To use lambdas in your controllers, add `com.thoughtworks.paranamer:paranamer:2.8` to your project: with version 2.7, which VRaptor uses by default, the application may not start.
 
 This class is really useful to compose several computations that can throw exceptions.

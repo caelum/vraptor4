@@ -95,7 +95,7 @@ public class FileDownloadTest {
 		fd.write(response);
 		
 		verify(response, times(1)).setHeader("Content-type", "type");
-		verify(response, times(1)).setHeader("Content-disposition", "inline; filename=x.txt");
+		verify(response, times(1)).setHeader("Content-disposition", "inline; filename=\"x.txt\"");
 		assertArrayEquals(bytes, outputStream.toByteArray());
 	}
 
@@ -114,7 +114,7 @@ public class FileDownloadTest {
 		fd.write(response);
 
 		verify(response).setHeader("Content-Length", String.valueOf(file.length()));
-		verify(response).setHeader("Content-disposition", "attachment; filename=file.txt");
+		verify(response).setHeader("Content-disposition", "attachment; filename=\"file.txt\"");
 	}
 
 	@Test
@@ -123,6 +123,6 @@ public class FileDownloadTest {
 		fd.write(response);
 
 		verify(response).setHeader("Content-Length", String.valueOf(file.length()));
-		verify(response).setHeader("Content-disposition", "inline; filename=" + file.getName());
+		verify(response).setHeader("Content-disposition", "inline; filename=\"" + file.getName() + "\"");
 	}
 }

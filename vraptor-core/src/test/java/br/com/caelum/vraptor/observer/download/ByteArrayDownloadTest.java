@@ -101,6 +101,6 @@ public class ByteArrayDownloadTest {
 		fd.write(response);
 
 		verify(response).setHeader("Content-Length", String.valueOf(bytes.length));
-		verify(response).setHeader("Content-disposition", "attachment; filename=file.txt");
+		verify(response).setHeader("Content-disposition", "attachment; filename=\"file.txt\"");
 	}
 }

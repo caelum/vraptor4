@@ -35,7 +35,7 @@ public class ZipDownload implements Download {
 	@Override
 	public void write(HttpServletResponse response)
 		throws IOException {
-		response.setHeader("Content-disposition", "attachment; filename=" + filename);
+		response.setHeader("Content-disposition", InputStreamDownload.contentDisposition("attachment", filename));
 		response.setHeader("Content-type", "application/zip");
 
 		CheckedOutputStream stream = new CheckedOutputStream(response.getOutputStream(), new CRC32());

@@ -15,7 +15,10 @@
  */
 package br.com.caelum.vraptor.observer.download;
 
+import static br.com.caelum.vraptor.observer.download.InputStreamDownload.contentDisposition;
 import static org.junit.Assert.assertArrayEquals;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.fail;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.times;
@@ -110,7 +113,37 @@ public class InputStreamDownloadTest {
 		fd.write(response);
 
 		verify(response).setHeader("Content-Length", String.valueOf(bytes.length));
-		verify(response).setHeader("Content-disposition", "attachment; filename=file.txt");
+		verify(response).setHeader("Content-disposition", "attachment; filename=\"file.txt\"");
+	}
+
+	/**
+	 * @bug #1103
+	 */
+	@Test
+	public void shouldQuoteAndEncodeFileNames() throws Exception {
+		assertEquals("inline; filename=\"my report;v2.pdf\"", contentDisposition("inline", "my report;v2.pdf"));
+		assertEquals("inline; filename=\"a\\\"b\\\\c.txt\"", contentDisposition("inline", "a\"b\\c.txt"));
+		assertEquals("inline; filename=\"a.txtX-Header: b\"", contentDisposition("inline", "a.txt\r\nX-Header: b"));
+		assertEquals("inline; filename=\"relat_rio (1).pdf\"; filename*=UTF-8''relat%C3%B3rio%20%281%29.pdf",
+				contentDisposition("inline", "relatório (1).pdf"));
+		assertEquals("inline; filename=\"_,=.txt\"; filename*=UTF-8''%C3%A7%2C%3D.txt", contentDisposition("inline", "ç,=.txt"));
+		assertEquals("inline", contentDisposition("inline", null));
+	}
+
+	/**
+	 * @bug #1070
+	 */
+	@Test
+	public void inputStreamNeedBeClosedWhenTheClientAborts() throws Exception {
+		InputStream streamMocked = spy(inputStream);
+		when(response.getOutputStream()).thenThrow(new IOException("client aborted"));
+
+		try {
+			new InputStreamDownload(streamMocked, "type", "x.txt").write(response);
+			fail("Should throw the exception");
+		} catch (IOException e) {
+			verify(streamMocked).close();
+		}
 	}
 
 	@Test

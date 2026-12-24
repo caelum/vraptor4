@@ -74,7 +74,7 @@ public class ZipDownloadTest {
 		fd.write(response);
 
 		verify(response, times(1)).setHeader("Content-type", "application/zip");
-		verify(response, times(1)).setHeader("Content-disposition", "attachment; filename=download.zip");
+		verify(response, times(1)).setHeader("Content-disposition", "attachment; filename=\"download.zip\"");
 	}
 
 	@Test
@@ -84,6 +84,6 @@ public class ZipDownloadTest {
 				.downloadable().build();
 		fd.write(response);
 
-		verify(response).setHeader("Content-disposition", "attachment; filename=download.zip");
+		verify(response).setHeader("Content-disposition", "attachment; filename=\"download.zip\"");
 	}
 }

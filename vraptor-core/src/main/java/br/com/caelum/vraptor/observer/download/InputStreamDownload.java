@@ -24,7 +24,9 @@ import java.io.OutputStream;
 import javax.enterprise.inject.Vetoed;
 import javax.servlet.http.HttpServletResponse;
 
+import com.google.common.base.CharMatcher;
 import com.google.common.io.ByteStreams;
+import com.google.common.net.PercentEscaper;
 
 /**
  * Handles download by reading from a input stream byte by byte.
@@ -37,6 +39,9 @@ import com.google.common.io.ByteStreams;
  */
 @Vetoed
 public class InputStreamDownload implements Download {
+	/** Keeps only the characters that RFC 8187 allows. */
+	private static final PercentEscaper FILE_NAME_ESCAPER = new PercentEscaper("!#$&+-.^_`|~", false);
+
 	private final InputStream stream;
 	private final String contentType;
 	private final String fileName;
@@ -57,17 +62,36 @@ public class InputStreamDownload implements Download {
 
 	@Override
 	public void write(HttpServletResponse response) throws IOException {
-		writeDetails(response);
+		try (InputStream in = stream) {
+			writeDetails(response);
 
-		OutputStream out = response.getOutputStream();
-		ByteStreams.copy(stream, out);
-		stream.close();
+			OutputStream out = response.getOutputStream();
+			ByteStreams.copy(in, out);
+		}
+	}
+
+	/**
+	 * Quotes the file name, as browsers cut unquoted names at the first space. Names that aren't ASCII are
+	 * also sent encoded, as defined by RFC 6266 and RFC 8187.
+	 */
+	static String contentDisposition(String type, String fileName) {
+		if (fileName == null) {
+			return type;
+		}
+
+		String name = CharMatcher.javaIsoControl().removeFrom(fileName);
+		String ascii = CharMatcher.ascii().negate().replaceFrom(name, '_').replace("\\", "\\\\").replace("\"", "\\\"");
+		String disposition = type + "; filename=\"" + ascii + "\"";
+
+		if (CharMatcher.ascii().matchesAllOf(name)) {
+			return disposition;
+		}
+		return disposition + "; filename*=UTF-8''" + FILE_NAME_ESCAPER.escape(name);
 	}
 
 	void writeDetails(HttpServletResponse response) {
 		if (contentType != null) {
-			String contentDisposition = String.format("%s; filename=%s", doDownload ? "attachment" : "inline", fileName);
-			response.setHeader("Content-disposition", contentDisposition);
+			response.setHeader("Content-disposition", contentDisposition(doDownload ? "attachment" : "inline", fileName));
 			response.setHeader("Content-type", contentType);
 		}
 		

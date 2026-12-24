@@ -317,26 +317,37 @@ public class GsonDeserializerTest {
 	}
 
 	@Test
-	public void shouldHonorRequestHeaderAcceptCharset() throws Exception {
-		InputStream stream = asStream("{'dog':{'name':'Ã§'}}", StandardCharsets.ISO_8859_1);
-		
-		when(request.getHeader("Accept-Charset")).thenReturn("UTF-8,*;q=0.5");
-		
-		Object[] deserialized = deserializer.deserialize(stream, dogParameter);
+	public void shouldHonorContentTypeCharset() throws Exception {
+		when(request.getContentType()).thenReturn("application/json; charset=ISO-8859-1");
 
-		assertThat(deserialized.length, is(1));
-		assertThat(deserialized[0], is(instanceOf(Dog.class)));
+		assertThat(deserializedDogName("ç", StandardCharsets.ISO_8859_1), is("ç"));
+	}
 
-		Dog dog = (Dog) deserialized[0];
+	@Test
+	public void shouldNotUseTheCharsetOfTheResponseToReadTheRequest() throws Exception {
+		when(request.getContentType()).thenReturn("application/json");
+		when(request.getHeader("Accept-Charset")).thenReturn("ISO-8859-1");
 
-		assertThat(dog.name, is("ç"));
+		assertThat(deserializedDogName("ç", StandardCharsets.UTF_8), is("ç"));
+	}
+
+	@Test
+	public void shouldUseUTF8WhenTheCharsetIsInvalid() throws Exception {
+		when(request.getContentType()).thenReturn("application/json; charset=nope");
+
+		assertThat(deserializedDogName("ç", StandardCharsets.UTF_8), is("ç"));
+	}
+
+	private String deserializedDogName(String name, Charset charset) {
+		InputStream stream = asStream("{'dog':{'name':'" + name + "'}}", charset);
+		return ((Dog) deserializer.deserialize(stream, dogParameter)[0]).name;
 	}
 
 	@Test
 	public void whenNoCharsetHeaderIsFoundThanAssumeItIsUTF8() throws Exception {
 		InputStream stream = asStream("{'dog':{'name':'Ã§'}}",  StandardCharsets.ISO_8859_1);
 
-		when(request.getHeader("Accept-Charset")).thenReturn(null);
+		when(request.getContentType()).thenReturn(null);
 		
 		Object[] deserialized = deserializer.deserialize(stream, dogParameter);
 

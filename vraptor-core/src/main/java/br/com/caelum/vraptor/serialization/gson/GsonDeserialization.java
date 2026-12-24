@@ -15,7 +15,6 @@
  */
 package br.com.caelum.vraptor.serialization.gson;
 
-import static com.google.common.base.MoreObjects.firstNonNull;
 import static com.google.common.base.Strings.isNullOrEmpty;
 
 import java.io.IOException;
@@ -25,6 +24,7 @@ import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.lang.reflect.TypeVariable;
 import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 
 import javax.enterprise.inject.Instance;
 import javax.inject.Inject;
@@ -45,6 +45,7 @@ import br.com.caelum.vraptor.serialization.Deserializes;
 import br.com.caelum.vraptor.view.ResultException;
 
 import com.google.common.io.CharStreams;
+import com.google.common.net.MediaType;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -163,15 +164,24 @@ public class GsonDeserialization implements Deserializer {
 	}
 
 	private String getContentOfStream(InputStream input) throws IOException {
-		Charset charset = Charset.forName(getRequestCharset());
+		Charset charset = getRequestCharset();
 		logger.debug("Using charset {}", charset);
 
 		return CharStreams.toString(new InputStreamReader(input, charset));
 	}
 
-	private String getRequestCharset() {
-		String charset = firstNonNull(request.getHeader("Accept-Charset"), "UTF-8");
-		return charset.split(",")[0];
+	private Charset getRequestCharset() {
+		String contentType = request.getContentType();
+		if (contentType == null) {
+			return StandardCharsets.UTF_8;
+		}
+
+		try {
+			return MediaType.parse(contentType).charset().or(StandardCharsets.UTF_8);
+		} catch (IllegalArgumentException | IllegalStateException e) {
+			logger.debug("Invalid charset in {}, using UTF-8", contentType, e);
+			return StandardCharsets.UTF_8;
+		}
 	}
 
 	private static boolean isWithoutRoot(Parameter[] parameters, JsonObject root) {

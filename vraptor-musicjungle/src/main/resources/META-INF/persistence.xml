@@ -29,7 +29,7 @@
 		<class>br.com.caelum.vraptor.musicjungle.model.User</class>
 	
 		<properties>
-			<property name="javax.persistence.jdbc.driver" value="com.mysql.jdbc.Driver" />
+			<property name="javax.persistence.jdbc.driver" value="com.mysql.cj.jdbc.Driver" />
 			<property name="javax.persistence.jdbc.url" value="jdbc:mysql://MYSQL_SERVER/musicjungle?autoReconnect=true&amp;createDatabaseIfNotExist=true" />
 			<property name="javax.persistence.jdbc.user" value="MYSQL_USER" />
 			<property name="javax.persistence.jdbc.password" value="MYSQL_PASSWORD" />

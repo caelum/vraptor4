@@ -18,15 +18,18 @@ package br.com.caelum.vraptor.serialization.gson;
 import static br.com.caelum.vraptor.proxy.CDIProxies.extractRawTypeIfPossible;
 import static java.util.Collections.singletonList;
 
-import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 import javax.enterprise.context.Dependent;
-import javax.enterprise.inject.Any;
 import javax.enterprise.inject.Instance;
 import javax.inject.Inject;
 
+import com.google.common.collect.Iterables;
+import com.google.common.collect.Sets;
+import com.google.common.reflect.TypeToken;
 import com.google.gson.ExclusionStrategy;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -34,6 +37,7 @@ import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonSerializer;
 
 import br.com.caelum.vraptor.core.ReflectionProvider;
+import br.com.caelum.vraptor.ioc.cdi.PrioritizedBeans;
 import br.com.caelum.vraptor.serialization.Serializee;
 
 /**
@@ -44,21 +48,30 @@ import br.com.caelum.vraptor.serialization.Serializee;
 @Dependent
 public class GsonBuilderWrapper implements GsonSerializerBuilder, GsonDeserializerBuilder {
 	
+	private static final Type SERIALIZERS = new TypeToken<JsonSerializer<?>>() {}.getType();
+	private static final Type DESERIALIZERS = new TypeToken<JsonDeserializer<?>>() {}.getType();
+
 	private final GsonBuilder builder = new GsonBuilder();
 	private boolean withoutRoot;
 	private String alias;
 	private final List<ExclusionStrategy> exclusions;
 	
 	private final Serializee serializee;
-	private final Iterable<JsonSerializer<?>> jsonSerializers;
-	private final Iterable<JsonDeserializer<?>> jsonDeserializers;
+	private final Iterable<?> adapters;
 
 	@Inject
-	public GsonBuilderWrapper(@Any Instance<JsonSerializer<?>> jsonSerializers, 
-			@Any Instance<JsonDeserializer<?>> jsonDeserializers,
+	public GsonBuilderWrapper(PrioritizedBeans beans, Serializee serializee, ReflectionProvider reflectionProvider) {
+		// lazy, because a converter may also inject this class
+		this(() -> beans.instancesOf(SERIALIZERS, DESERIALIZERS).iterator(), serializee, reflectionProvider);
+	}
+
+	public GsonBuilderWrapper(Instance<JsonSerializer<?>> jsonSerializers, Instance<JsonDeserializer<?>> jsonDeserializers,
 			Serializee serializee, ReflectionProvider reflectionProvider) {
-		this.jsonSerializers = jsonSerializers;
-		this.jsonDeserializers = jsonDeserializers;
+		this(Iterables.concat(jsonSerializers, jsonDeserializers), serializee, reflectionProvider);
+	}
+
+	private GsonBuilderWrapper(Iterable<?> adapters, Serializee serializee, ReflectionProvider reflectionProvider) {
+		this.adapters = adapters;
 		this.serializee = serializee;
 		ExclusionStrategy exclusion = new Exclusions(serializee, reflectionProvider);
 		exclusions = singletonList(exclusion);
@@ -66,12 +79,14 @@ public class GsonBuilderWrapper implements GsonSerializerBuilder, GsonDeserializ
 
 	@Override
 	public Gson create() {
-		for (JsonSerializer<?> adapter : jsonSerializers) {
-			registerAdapter(getAdapterType(adapter), adapter);
-		}
-
-		for (JsonDeserializer<?> adapter : jsonDeserializers) {
-			registerAdapter(getAdapterType(adapter), adapter);
+		Set<Object> registered = Sets.newIdentityHashSet();
+		for (Object adapter : adapters) {
+			// the same object can be both serializer and deserializer
+			if (registered.add(adapter)) {
+				for (Class<?> type : getAdapterTypes(adapter)) {
+					registerAdapter(type, adapter);
+				}
+			}
 		}
 		
 		for (ExclusionStrategy exclusion : exclusions) {
@@ -90,17 +105,25 @@ public class GsonBuilderWrapper implements GsonSerializerBuilder, GsonDeserializ
 		}	
 	}
 	
-	private Class<?> getAdapterType(Object adapter) {
-		final Class<?> klazz = extractRawTypeIfPossible(adapter.getClass());
-		final Type[] genericInterfaces = klazz.getGenericInterfaces();
-		final ParameterizedType type = (ParameterizedType) genericInterfaces[0];
-		final Type actualType = type.getActualTypeArguments()[0];
-
-		if (actualType instanceof ParameterizedType) {
-			return (Class<?>) ((ParameterizedType) actualType).getRawType();
-		} else {
-			return (Class<?>) actualType;
+	private static Set<Class<?>> getAdapterTypes(Object adapter) {
+		Set<Class<?>> types = new LinkedHashSet<>();
+		if (adapter instanceof JsonSerializer) {
+			types.add(getAdapterType(adapter, JsonSerializer.class));
 		}
+		if (adapter instanceof JsonDeserializer) {
+			types.add(getAdapterType(adapter, JsonDeserializer.class));
+		}
+		return types;
+	}
+
+	/**
+	 * Finds the type handled by the adapter, even when a superclass implements the interface.
+	 */
+	@SuppressWarnings({ "unchecked", "rawtypes" })
+	private static Class<?> getAdapterType(Object adapter, Class<?> adapterInterface) {
+		TypeToken<?> adapterToken = TypeToken.of(extractRawTypeIfPossible(adapter.getClass()));
+		return adapterToken.getSupertype((Class) adapterInterface)
+				.resolveType(adapterInterface.getTypeParameters()[0]).getRawType();
 	}
 
 	@Override

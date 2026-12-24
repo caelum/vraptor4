@@ -18,11 +18,12 @@ package br.com.caelum.vraptor.serialization.xstream;
 import static org.slf4j.LoggerFactory.getLogger;
 
 import javax.enterprise.context.RequestScoped;
-import javax.enterprise.inject.Any;
 import javax.enterprise.inject.Instance;
 import javax.inject.Inject;
 
 import org.slf4j.Logger;
+
+import br.com.caelum.vraptor.ioc.cdi.PrioritizedBeans;
 
 import com.thoughtworks.xstream.XStream;
 import com.thoughtworks.xstream.converters.Converter;
@@ -37,8 +38,8 @@ import com.thoughtworks.xstream.converters.SingleValueConverter;
 @RequestScoped
 public class XStreamConverters {
 
-	private final Iterable<Converter> converters;
-	private final Iterable<SingleValueConverter> singleValueConverters;
+	private final Iterable<?> converters;
+	private final Iterable<?> singleValueConverters;
 
 	private static final Logger logger = getLogger(XStreamConverters.class);
 
@@ -50,7 +51,12 @@ public class XStreamConverters {
 	}
 
 	@Inject
-	public XStreamConverters(@Any Instance<Converter> converters, @Any Instance<SingleValueConverter> singleValueConverters) {
+	public XStreamConverters(PrioritizedBeans beans) {
+		this.converters = () -> beans.instancesOf(Converter.class).iterator();
+		this.singleValueConverters = () -> beans.instancesOf(SingleValueConverter.class).iterator();
+	}
+
+	public XStreamConverters(Instance<Converter> converters, Instance<SingleValueConverter> singleValueConverters) {
 		this.converters = converters;
 		this.singleValueConverters = singleValueConverters;
 	}
@@ -60,13 +66,13 @@ public class XStreamConverters {
 	 * @param xstream
 	 */
 	public void registerComponents(XStream xstream) {
-		for(Converter converter : converters) {
-			xstream.registerConverter(converter);
+		for(Object converter : converters) {
+			xstream.registerConverter((Converter) converter);
 			logger.debug("registered Xstream converter for {}", converter.getClass().getName());
 		}
 
-		for(SingleValueConverter converter : singleValueConverters) {
-			xstream.registerConverter(converter);
+		for(Object converter : singleValueConverters) {
+			xstream.registerConverter((SingleValueConverter) converter);
 			logger.debug("registered Xstream converter for {}", converter.getClass().getName());
 		}
 	}

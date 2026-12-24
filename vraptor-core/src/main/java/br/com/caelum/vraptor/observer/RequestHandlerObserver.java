@@ -31,6 +31,7 @@ import br.com.caelum.vraptor.controller.ControllerNotFoundHandler;
 import br.com.caelum.vraptor.controller.InvalidInputException;
 import br.com.caelum.vraptor.controller.InvalidInputHandler;
 import br.com.caelum.vraptor.controller.MethodNotAllowedHandler;
+import br.com.caelum.vraptor.controller.UnsupportedMediaTypeException;
 import br.com.caelum.vraptor.core.InterceptorStack;
 import br.com.caelum.vraptor.events.ControllerFound;
 import br.com.caelum.vraptor.events.RequestSucceded;
@@ -101,6 +102,8 @@ public class RequestHandlerObserver {
 		} catch (InvalidInputException e) {
 			LOGGER.debug("Invalid input", e);
 			invalidInputHandler.deny(e);
+		} catch (UnsupportedMediaTypeException e) {
+			LOGGER.debug("Unsupported media type, the request was already answered", e);
 		}
 	}
 }

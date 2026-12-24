@@ -30,6 +30,7 @@ import org.slf4j.Logger;
 
 import br.com.caelum.vraptor.Consumes;
 import br.com.caelum.vraptor.controller.ControllerMethod;
+import br.com.caelum.vraptor.controller.UnsupportedMediaTypeException;
 import br.com.caelum.vraptor.core.MethodInfo;
 import br.com.caelum.vraptor.events.InterceptorsReady;
 import br.com.caelum.vraptor.events.MethodReady;
@@ -83,14 +84,12 @@ public class DeserializingObserver {
 		
 		String contentType = mime(request.getContentType());
 		if (!supported.isEmpty() && !supported.contains(contentType)) {
-			unsupported("Request with media type [%s]. Expecting one of %s.", status, contentType, supported);
-			return;
+			throw unsupported("Request with media type [%s]. Expecting one of %s.", status, contentType, supported);
 		}
 
 		Deserializer deserializer = deserializers.deserializerFor(contentType, container);
 		if (deserializer == null) {
-			unsupported("Unable to handle media type [%s]: no deserializer found.", status, contentType);
-			return;
+			throw unsupported("Unable to handle media type [%s]: no deserializer found.", status, contentType);
 		}
 
 		Object[] deserialized = deserializer.deserialize(request.getInputStream(), method);
@@ -110,7 +109,9 @@ public class DeserializingObserver {
 		return contentType;
 	}
 
-	private void unsupported(String message, Status status, Object... params) {
-		status.unsupportedMediaType(String.format(message, params));
+	private UnsupportedMediaTypeException unsupported(String format, Status status, Object... params) {
+		String message = String.format(format, params);
+		status.unsupportedMediaType(message);
+		return new UnsupportedMediaTypeException(message);
 	}
 }

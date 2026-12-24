@@ -16,6 +16,7 @@
 package br.com.caelum.vraptor.observer;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.fail;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyZeroInteractions;
@@ -31,6 +32,7 @@ import org.mockito.MockitoAnnotations;
 import br.com.caelum.vraptor.Consumes;
 import br.com.caelum.vraptor.controller.ControllerMethod;
 import br.com.caelum.vraptor.controller.DefaultControllerMethod;
+import br.com.caelum.vraptor.controller.UnsupportedMediaTypeException;
 import br.com.caelum.vraptor.core.MethodInfo;
 import br.com.caelum.vraptor.events.InterceptorsReady;
 import br.com.caelum.vraptor.http.ParanamerNameProvider;
@@ -83,9 +85,18 @@ public class DeserializingObserverTest {
 	public void willSetHttpStatusCode415IfTheControllerMethodDoesNotSupportTheGivenMediaTypes() throws Exception {
 		when(request.getContentType()).thenReturn("image/jpeg");
 
-		observer.deserializes(new InterceptorsReady(consumeXml), request, methodInfo, status);
+		deserializesExpectingToStop();
 
 		verify(status).unsupportedMediaType("Request with media type [image/jpeg]. Expecting one of [application/xml].");
+	}
+
+	private void deserializesExpectingToStop() throws Exception {
+		try {
+			observer.deserializes(new InterceptorsReady(consumeXml), request, methodInfo, status);
+			fail("Should stop the request");
+		} catch (UnsupportedMediaTypeException e) {
+			// ok, the controller can't be executed
+		}
 	}
 
 	@Test
@@ -93,7 +104,7 @@ public class DeserializingObserverTest {
 		when(request.getContentType()).thenReturn("application/xml");
 		when(deserializers.deserializerFor("application/xml", container)).thenReturn(null);
 
-		observer.deserializes(new InterceptorsReady(consumeXml), request, methodInfo, status);
+		deserializesExpectingToStop();
 
 		verify(status).unsupportedMediaType("Unable to handle media type [application/xml]: no deserializer found.");
 	}

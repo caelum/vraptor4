@@ -18,6 +18,7 @@ package br.com.caelum.vraptor.observer;
 
 import static br.com.caelum.vraptor.controller.HttpMethod.POST;
 import static org.mockito.Matchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -39,6 +40,7 @@ import br.com.caelum.vraptor.controller.HttpMethod;
 import br.com.caelum.vraptor.controller.InvalidInputException;
 import br.com.caelum.vraptor.controller.InvalidInputHandler;
 import br.com.caelum.vraptor.controller.MethodNotAllowedHandler;
+import br.com.caelum.vraptor.controller.UnsupportedMediaTypeException;
 import br.com.caelum.vraptor.core.InterceptorStack;
 import br.com.caelum.vraptor.events.ControllerFound;
 import br.com.caelum.vraptor.events.RequestSucceded;
@@ -96,6 +98,15 @@ public class RequestHandlerObserverTest {
 		observer.handle(requestStarted);
 		verify(interceptorStack, never()).start();
 		verify(invalidInputHandler).deny(invalidInputException);
+	}
+
+	@Test
+	public void shouldEndTheRequestWhenMediaTypeIsUnsupported() throws Exception {
+		when(translator.translate(webRequest)).thenReturn(mock(ControllerMethod.class));
+		doThrow(new UnsupportedMediaTypeException("")).when(interceptorStack).start();
+
+		observer.handle(requestStarted);
+		verify(requestSucceededEvent, never()).fire(any(RequestSucceded.class));
 	}
 
 	@Test

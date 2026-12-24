@@ -4,18 +4,15 @@ title: Dependencies and prerequisites
 
 #Dependencies and prerequisites
 
-VRaptor 4 depends directly on CDI, so it will work only in servers that support the version used, or higher.
-JDK 8 or higher is also mandatory.
+VRaptor 4 depends directly on CDI, so it will work only in servers that support the version used. VRaptor 4.3 needs
+CDI 2.0, which is part of Java EE 8, and JDK 8 or higher.
 
-The Application Servers already supported and tested are:
-
-* Glassfish 4
-* WildFly 8
+The Application Server already tested is WildFly 18.
 
 And Servlet Containers supported are:
 
-* Tomcat 8 and 9 (+ Weld jars)
-* Jetty 8 and 9  (+ Weld jars)
+* Tomcat 8.5 and 9 (+ Weld 3 jars)
+* Jetty 9.4 (+ Weld 3 jars)
 
 To use the mentioned Servlet Containers its also necessary to add
 Weld jars and the following listener to your `web.xml` file to activate CDI:

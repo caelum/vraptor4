@@ -4,17 +4,14 @@ title: Dependências e pré-requisitos
 
 #Dependências e pré-requisitos
 
-O VRaptor 4 depende diretamente do CDI, portanto só funcionará nos servidores que suportem a versão utilizada, ou superior. Também é necessário possuir JDK 8 ou superior.
+O VRaptor 4 depende diretamente do CDI, portanto só funcionará nos servidores que suportem a versão utilizada. O VRaptor 4.3 precisa do CDI 2.0, que faz parte do Java EE 8, e do JDK 8 ou superior.
 
-Os Servidores de Aplicações já testados e suportados são:
-
-* Glassfish 4+
-* WildFly 8+
+O Servidor de Aplicações já testado é o WildFly 18.
 
 E os Servlet Containers suportados são:
 
-* Tomcat 8 e 9 (+ jars do Weld)
-* Jetty 8 e 9  (+ jars do Weld)
+* Tomcat 8.5 e 9 (+ jars do Weld 3)
+* Jetty 9.4 (+ jars do Weld 3)
 
 Ao usar um Servlet Container como o Tomcat ou Jetty, é preciso adicionar os jars do Weld, além do seguinte listener em seu `web.xml`, para que seja possível ativar o CDI:
 

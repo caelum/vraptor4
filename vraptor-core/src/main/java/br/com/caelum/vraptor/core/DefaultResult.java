@@ -52,7 +52,7 @@ public class DefaultResult extends AbstractResult {
 	private final Messages messages;
 	
 	private Map<String, Object> includedAttributes;
-	private boolean responseCommitted;
+	private int uses;
 	
 
 	/** 
@@ -78,7 +78,7 @@ public class DefaultResult extends AbstractResult {
 		
 		messages.assertAbsenceOfErrors();
 	    
-		responseCommitted = true;
+		uses++;
 		return container.instanceFor(view);
 	}
 	
@@ -98,7 +98,12 @@ public class DefaultResult extends AbstractResult {
 
 	@Override
 	public boolean used() {
-		return responseCommitted;
+		return uses > 0;
+	}
+
+	@Override
+	public int uses() {
+		return uses;
 	}
 
 	@Override

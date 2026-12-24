@@ -68,6 +68,14 @@ public interface Result {
 	boolean used();
 
 	/**
+	 * How many times a view was requested with {@link #use(Class)} in this request. Used to find out if a
+	 * method already defined its result, even when something else used a view before it.
+	 */
+	default int uses() {
+		return used() ? 1 : 0;
+	}
+
+	/**
 	 * Return all included attributes via Result.include();
 	 * @return
 	 */

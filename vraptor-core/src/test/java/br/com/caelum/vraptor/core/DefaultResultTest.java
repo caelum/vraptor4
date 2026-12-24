@@ -78,6 +78,18 @@ public class DefaultResultTest {
 	}
 
 	@Test
+	public void shouldCountUses() {
+		assertThat(result.used(), is(false));
+		assertThat(result.uses(), is(0));
+
+		result.use(MyView.class);
+		result.use(MyView.class);
+
+		assertThat(result.used(), is(true));
+		assertThat(result.uses(), is(2));
+	}
+
+	@Test
 	public void shouldSetRequestAttribute() {
 
 		result.include("my_key", "my_value");

@@ -34,6 +34,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import br.com.caelum.vraptor.Get;
+import br.com.caelum.vraptor.Result;
 import br.com.caelum.vraptor.controller.ControllerMethod;
 import br.com.caelum.vraptor.controller.DefaultControllerMethod;
 import br.com.caelum.vraptor.controller.HttpMethod;
@@ -67,17 +68,19 @@ public class DefaultLogicResult implements LogicResult {
 	private final TypeNameExtractor extractor;
 	private final FlashScope flash;
 	private final MethodInfo methodInfo;
+	private final Result result;
 
 	/** 
 	 * @deprecated CDI eyes only
 	 */
 	protected DefaultLogicResult() {
-		this(null, null, null, null, null, null, null, null, null);
+		this(null, null, null, null, null, null, null, null, null, null);
 	}
 
 	@Inject
 	public DefaultLogicResult(Proxifier proxifier, Router router, MutableRequest request, HttpServletResponse response,
-			Container container, PathResolver resolver, TypeNameExtractor extractor, FlashScope flash, MethodInfo methodInfo) {
+			Container container, PathResolver resolver, TypeNameExtractor extractor, FlashScope flash, MethodInfo methodInfo,
+			Result result) {
 		this.proxifier = proxifier;
 		this.response = unproxifyIfPossible(response);
 		this.request = unproxifyIfPossible(request);
@@ -87,12 +90,23 @@ public class DefaultLogicResult implements LogicResult {
 		this.extractor = extractor;
 		this.flash = flash;
 		this.methodInfo = methodInfo;
+		this.result = result;
+	}
+
+	/**
+	 * @deprecated without the {@link Result}, methods that already used a result are forwarded to their
+	 * default view too.
+	 */
+	@Deprecated
+	public DefaultLogicResult(Proxifier proxifier, Router router, MutableRequest request, HttpServletResponse response,
+			Container container, PathResolver resolver, TypeNameExtractor extractor, FlashScope flash, MethodInfo methodInfo) {
+		this(proxifier, router, request, response, container, resolver, extractor, flash, methodInfo, null);
 	}
 
 	/**
 	 * This implementation don't actually use request dispatcher for the
 	 * forwarding. It runs forwarding logic, and renders its <b>default</b>
-	 * view.
+	 * view, unless the logic uses another result.
 	 */
 	@Override
 	public <T> T forwardTo(final Class<T> type) {
@@ -104,6 +118,7 @@ public class DefaultLogicResult implements LogicResult {
 					logger.debug("Executing {}", method);
 					ControllerMethod old = methodInfo.getControllerMethod();
 					methodInfo.setControllerMethod(DefaultControllerMethod.instanceFor(type, method));
+					int usesBefore = resultUses();
 					Object methodResult = method.invoke(container.instanceFor(type), args);
 					methodInfo.setControllerMethod(old);
 
@@ -114,6 +129,10 @@ public class DefaultLogicResult implements LogicResult {
 					
 					if (response.isCommitted()) {
 						logger.debug("Response already commited, not forwarding.");
+						return null;
+					}
+					if (resultUses() > usesBefore) {
+						logger.debug("{} already used a result, not forwarding.", method);
 						return null;
 					}
 					String path = resolver.pathFor(DefaultControllerMethod.instanceFor(type, method));
@@ -128,6 +147,10 @@ public class DefaultLogicResult implements LogicResult {
 				}
 			}
 		});
+	}
+
+	private int resultUses() {
+		return result == null ? 0 : result.uses();
 	}
 
 	@Override

@@ -210,8 +210,8 @@ public class DefaultRouteBuilder implements RouteBuilder {
 			}
 		}
 		for (String parameter : parameters) {
-			String[] split = parameter.split(":");
-			if (split.length >= 2 && !builder.parameters.containsKey(parameter)) {
+			String[] split = parameter.split(":", 2);
+			if (split.length == 2 && !builder.parameters.containsKey(parameter)) {
 				builder.withParameter(parameter).matching(split[1]);
 			}
 		}

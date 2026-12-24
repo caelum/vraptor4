@@ -86,6 +86,20 @@ public class DefaultParametersControlTest {
 		verify(request).setParameter("hexa", new String[] {"FAF323"});
 	}
 
+	/**
+	 * @bug #1093
+	 */
+	@Test
+	public void registerParametersWithRegexesThatHaveGroups() throws SecurityException, NoSuchMethodException {
+		DefaultParametersControl control = getDefaultParameterControlForUrl("/api/v{version:(\\d+\\.?\\d*|\\d*\\.\\d+)}/{name}");
+
+		assertTrue(control.matches("/api/v1.2/dogs"));
+		control.fillIntoRequest("/api/v1.2/dogs", request);
+
+		verify(request).setParameter("version", new String[] {"1.2"});
+		verify(request).setParameter("name", new String[] {"dogs"});
+	}
+
 	@Test
 	public void registerParametersWithMultipleRegexes() throws SecurityException, NoSuchMethodException {
 		DefaultParametersControl control = new DefaultParametersControl("/test/{hash1:[a-z0-9]{16}}{id}{hash2:[a-z0-9]{16}}/", Collections.singletonMap("id", "\\d+"), converters, evaluator,encodingHandler);

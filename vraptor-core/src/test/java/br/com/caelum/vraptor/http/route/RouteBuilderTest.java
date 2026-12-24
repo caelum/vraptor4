@@ -103,6 +103,17 @@ public class RouteBuilderTest {
 	}
 
 	@Test
+	public void usingRegexesWithColons() throws Exception {
+		builder = newBuilder("/abc/{abc:(?:x|y)+}");
+
+		builder.is(MyResource.class, method.getMethod());
+		Route route = builder.build();
+
+		assertTrue("valid uri", route.canHandle("/abc/xyx"));
+		assertFalse("invalid uri", route.canHandle("/abc/xyz"));
+	}
+
+	@Test
 	public void usingRegexesWithCurlyBraces() throws Exception {
 		builder = newBuilder("/abc/{abc:[0-9A-Z]{5}}");
 

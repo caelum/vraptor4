@@ -23,10 +23,8 @@ import java.net.URLEncoder;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Map.Entry;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -71,26 +69,33 @@ public class DefaultParametersControl implements ParametersControl {
 	}
 
 	private Pattern compilePattern(String originalPattern, Map<String, String> parameterPatterns) {
-		Map<String, String> parameters = new HashMap<>(parameterPatterns);
+		StringBuilder patternUri = new StringBuilder();
+		int literalStart = 0;
 		Matcher matcher = Pattern.compile("\\{((?=[^\\{]+?[\\{])[^\\}]+?\\}|[^\\}]+?)\\}").matcher(originalPattern);
 		while (matcher.find()) {
 			String value = matcher.group(1);
 			String defaultPattern = value.matches("^[^:]+\\*$")? ".*" : value.indexOf(":") >= 0 ? value.replaceAll("^[^\\:]+?:", "") : "[^/]*";
-			if (!parameters.containsKey(value)) {
-				parameters.put(value, defaultPattern);
-			}
+			String parameterPattern = parameterPatterns.containsKey(value) ? parameterPatterns.get(value) : defaultPattern;
+
+			patternUri.append(literalPattern(originalPattern.substring(literalStart, matcher.start())));
+			// named, because the pattern of the parameter may have its own groups
+			patternUri.append("(?<").append(groupName(this.parameters.size())).append(">").append(parameterPattern).append(")");
+			literalStart = matcher.end();
+
 			this.parameters.add(value.replaceAll("(\\:.*|\\*)$", ""));
 		}
-		String patternUri = originalPattern;
-		patternUri = patternUri.replaceAll("/\\*", "/.*");
-		for (Entry<String, String> parameter : parameters.entrySet()) {
-			patternUri = patternUri.replace("{" + parameter.getKey() + "}", "(" + parameter.getValue() + ")");
-		}
+		patternUri.append(literalPattern(originalPattern.substring(literalStart)));
 
-		if (logger.isDebugEnabled()) {
-			logger.debug("For {} retrieved {} with {}", originalPattern, patternUri, parameters);
-		}
-		return Pattern.compile(patternUri);
+		logger.debug("For {} retrieved {} with {}", originalPattern, patternUri, parameters);
+		return Pattern.compile(patternUri.toString());
+	}
+
+	private static String literalPattern(String literal) {
+		return literal.replaceAll("/\\*", "/.*");
+	}
+
+	private static String groupName(int index) {
+		return "vraptorParam" + index;
 	}
 
 	@Override
@@ -151,10 +156,10 @@ public class DefaultParametersControl implements ParametersControl {
 	public void fillIntoRequest(String uri, MutableRequest request) {
 		Matcher m = pattern.matcher(uri);
 		m.matches();
-		for (int i = 1; i <= m.groupCount(); i++) {
-			String name = parameters.get(i - 1);
+		for (int i = 0; i < parameters.size(); i++) {
+			String name = parameters.get(i);
 			try {
-				request.setParameter(name, URLDecoder.decode(m.group(i), encodingHandler.getEncoding()));
+				request.setParameter(name, URLDecoder.decode(m.group(groupName(i)), encodingHandler.getEncoding()));
 			} catch (UnsupportedEncodingException e) {
 				logger.error("Error when decoding url parameters");
 			}

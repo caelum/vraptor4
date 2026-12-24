@@ -34,13 +34,11 @@
 		<div class="navbar-inner">
 			<div class="collapse navbar-collapse navbar-ex1-collapse">
 				<ul class="nav navbar-nav">
-					<li class="active"><a href="${path}"></i> Home</a></li>
-					<li><a href="${linkTo[HomeController].about}"></i> About</a></li>
 					<li class="active">
 						<a href="${path}"> <fmt:message key="menu.home"/> </a>
 					</li>
 					<li>
-						<a href="${path}"> <fmt:message key="menu.about"/> </a>
+						<a href="${linkTo[HomeController].about}"> <fmt:message key="menu.about"/> </a>
 					</li>
 					<li>
 						<a href="${linkTo[UsersController].list}"> 

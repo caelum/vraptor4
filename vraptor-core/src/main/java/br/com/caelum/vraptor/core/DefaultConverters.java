@@ -74,26 +74,38 @@ public class DefaultConverters implements Converters {
 		Convert type = converterClass.getAnnotation(Convert.class);
 		checkState(type != null, "The converter type %s should have the Convert annotation", converterClass.getName());
 
-		Class<? extends Converter<?>> currentConverter = findConverterType(type.value());
-		if (!currentConverter.equals(NullConverter.class)) {
+		if (classes.contains(converterClass)) {
+			logger.debug("Converter {} is already registered", converterClass);
+			return;
+		}
+
+		Class<? extends Converter<?>> currentConverter = findConverterBoundTo(type.value());
+		if (currentConverter != null) {
 			int priority = getConverterPriority(converterClass);
 			int priorityCurrent = getConverterPriority(currentConverter);
 
-			Convert currentType = currentConverter.getAnnotation(Convert.class);
-			checkState(priority != priorityCurrent || !type.value().equals(currentType.value()),
-					"Converter %s have same priority than %s", converterClass, currentConverter);
+			checkState(priority != priorityCurrent, "Converter %s have same priority than %s", converterClass, currentConverter);
 
-			if (priority > priorityCurrent) {
-				logger.debug("Overriding converter {} with {} because have more priority", currentConverter, converterClass);
-				classes.remove(currentConverter);
-				classes.add(converterClass);
-			} else {
+			if (priority < priorityCurrent) {
 				logger.debug("Converter {} not registered because have less priority than {}", converterClass, currentConverter);
+				return;
 			}
+
+			logger.debug("Overriding converter {} with {} because have more priority", currentConverter, converterClass);
+			classes.remove(currentConverter);
 		}
 
 		logger.debug("adding converter {} to {}", converterClass, type.value());
 		classes.add(converterClass);
+	}
+
+	private Class<? extends Converter<?>> findConverterBoundTo(Class<?> type) {
+		for (Class<? extends Converter<?>> current : classes) {
+			if (current.getAnnotation(Convert.class).value().equals(type)) {
+				return current;
+			}
+		}
+		return null;
 	}
 
 	private int getConverterPriority(Class<? extends Converter<?>> converter) {

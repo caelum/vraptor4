@@ -91,6 +91,42 @@ public class DefaultConvertersTest {
 		converters.register(MyThirdConverter.class);
 	}
 
+	/**
+	 * @bug #1086
+	 */
+	@Test
+	public void shouldIgnoreAConverterThatIsAlreadyRegistered() {
+		converters.register(MyConverter.class);
+		converters.register(MyConverter.class);
+
+		when(container.instanceFor(MyConverter.class)).thenReturn(new MyConverter());
+		assertThat(converters.to(MyData.class), instanceOf(MyConverter.class));
+	}
+
+	@Test
+	public void shouldNotReplaceAConverterOfASuperclassEvenWithGreaterPriority() {
+		converters.register(MyConverter.class);
+		converters.register(MySubConverter.class);
+
+		when(container.instanceFor(MyConverter.class)).thenReturn(new MyConverter());
+		when(container.instanceFor(MySubConverter.class)).thenReturn(new MySubConverter());
+
+		assertThat(converters.to(MyOtherSubData.class), instanceOf(MyConverter.class));
+		assertThat(converters.to(MySubData.class), instanceOf(MySubConverter.class));
+	}
+
+	@Test
+	public void shouldIgnoreConverterWithLessPriorityForSubclassesToo() {
+		converters.register(MySecondConverter.class);
+		converters.register(MyConverter.class);
+
+		when(container.instanceFor(MyConverter.class)).thenReturn(new MyConverter());
+		when(container.instanceFor(MySecondConverter.class)).thenReturn(new MySecondConverter());
+
+		assertThat(converters.to(MyData.class), instanceOf(MySecondConverter.class));
+		assertThat(converters.to(MySubData.class), instanceOf(MySecondConverter.class));
+	}
+
 	@Test
 	public void findCorrectConverterSubclassLoadFirst() {
 		converters.register(MySubConverter.class);

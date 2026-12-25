@@ -19,7 +19,7 @@ import static br.com.caelum.vraptor.serialization.xstream.XStreamBuilderImpl.cle
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.junit.Assert.assertThat;
-import static org.mockito.Matchers.eq;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -178,7 +178,7 @@ public class DefaultStatusTest {
 	public void shouldSetMovedPermanentlyStatusOfLogic() throws Exception {
 		when(config.getApplicationPath()).thenReturn("http://myapp.com");
 		Method method = Resource.class.getDeclaredMethod("method");
-		when(router.urlFor(eq(Resource.class), eq(method), Mockito.anyVararg())).thenReturn("/resource/method");
+		when(router.urlFor(eq(Resource.class), eq(method), Mockito.any())).thenReturn("/resource/method");
 
 		status.movedPermanentlyTo(Resource.class).method();
 

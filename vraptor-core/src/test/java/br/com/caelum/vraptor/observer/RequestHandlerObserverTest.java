@@ -17,7 +17,7 @@
 package br.com.caelum.vraptor.observer;
 
 import static br.com.caelum.vraptor.controller.HttpMethod.POST;
-import static org.mockito.Matchers.any;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -106,7 +106,7 @@ public class RequestHandlerObserverTest {
 		doThrow(new UnsupportedMediaTypeException("")).when(interceptorStack).start();
 
 		observer.handle(requestStarted);
-		verify(requestSucceededEvent, never()).fire(any(RequestSucceded.class));
+		verify(requestSucceededEvent, never()).fire(any());
 	}
 
 	@Test

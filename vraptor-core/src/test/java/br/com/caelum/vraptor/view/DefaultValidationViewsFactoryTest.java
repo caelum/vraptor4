@@ -16,7 +16,7 @@
  */
 package br.com.caelum.vraptor.view;
 
-import static org.mockito.Matchers.any;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -312,7 +312,8 @@ public class DefaultValidationViewsFactoryTest {
 		serializerBuilder = mock(SerializerBuilder.class, new Answer<SerializerBuilder>() {
 			@Override
 			public SerializerBuilder answer(InvocationOnMock invocation) throws Throwable {
-				return serializerBuilder;
+				boolean returnsNothing = invocation.getMethod().getReturnType() == void.class;
+				return returnsNothing ? null : serializerBuilder;
 			}
 		});
 

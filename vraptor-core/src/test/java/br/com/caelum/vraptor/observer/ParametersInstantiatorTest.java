@@ -20,7 +20,7 @@ package br.com.caelum.vraptor.observer;
 import static java.util.Arrays.asList;
 import static java.util.Collections.enumeration;
 import static org.junit.Assert.assertEquals;
-import static org.mockito.Matchers.anyString;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
@@ -203,7 +203,7 @@ public class ParametersInstantiatorTest {
 		when(parametersProvider.getParametersFor(controllerMethod, errors)).thenReturn(new Object[] { "" });
 
 		instantiator.instantiate(new InterceptorsReady(controllerMethod));
-		verify(request, never()).setParameter(anyString(), anyString());
+		verify(request, never()).setParameter(any(), any());
 	}
 
 	@Test
@@ -214,7 +214,7 @@ public class ParametersInstantiatorTest {
 		methodInfo.setControllerMethod(otherMethod);
 		instantiator.instantiate(new InterceptorsReady(otherMethod));
 
-		verify(request, never()).setParameter(anyString(), anyString());
+		verify(request, never()).setParameter(any(), any());
 		verify(validator).addAll(Collections.<Message>emptyList());
 	}
 	

@@ -20,10 +20,10 @@ package br.com.caelum.vraptor.view;
 import static org.hamcrest.Matchers.is;
 import static org.junit.Assert.assertThat;
 import static org.junit.Assert.fail;
-import static org.mockito.Matchers.any;
-import static org.mockito.Matchers.anyString;
-import static org.mockito.Matchers.argThat;
-import static org.mockito.Matchers.eq;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.hamcrest.MockitoHamcrest.argThat;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -200,7 +200,7 @@ public class DefaultLogicResultTest {
 
 		logicResult.redirectTo(MyComponent.class).base();
 
-		verify(flash, never()).includeParameters(any(ControllerMethod.class), any(Object[].class));
+		verify(flash, never()).includeParameters(any(), any());
 	}
 
 	@Test
@@ -236,7 +236,7 @@ public class DefaultLogicResultTest {
 			logicResult.redirectTo(MyComponent.class).annotated();
 			fail("Expected IllegalArgumentException");
 		} catch (IllegalArgumentException e) {
-			verify(response, never()).sendRedirect(any(String.class));
+			verify(response, never()).sendRedirect(any());
 		}
 	}
 

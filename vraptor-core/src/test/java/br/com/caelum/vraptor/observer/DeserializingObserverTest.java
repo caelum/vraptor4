@@ -19,7 +19,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyZeroInteractions;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import javax.servlet.http.HttpServletRequest;
@@ -78,7 +78,7 @@ public class DeserializingObserverTest {
 	@Test
 	public void shouldOnlyAcceptMethodsWithConsumesAnnotation() throws Exception {
 		observer.deserializes(new InterceptorsReady(doesntConsume), request, methodInfo, status);
-		verifyZeroInteractions(request);
+		verifyNoInteractions(request);
 	}
 
 	@Test

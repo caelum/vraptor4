@@ -20,8 +20,7 @@ package br.com.caelum.vraptor.core;
 import static org.hamcrest.Matchers.instanceOf;
 import static org.hamcrest.Matchers.is;
 import static org.junit.Assert.assertThat;
-import static org.mockito.Matchers.anyObject;
-import static org.mockito.Matchers.anyString;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -276,6 +275,6 @@ public class DefaultResultTest {
 	@Test
 	public void shouldNotIncludeTheAttributeWhenTheValueIsNull() throws Exception {
 		result.include(null);
-		verify(request, never()).setAttribute(anyString(), anyObject());
+		verify(request, never()).setAttribute(any(), any());
 	}
 }

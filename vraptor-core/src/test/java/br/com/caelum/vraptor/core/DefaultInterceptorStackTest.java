@@ -78,7 +78,7 @@ public class DefaultInterceptorStackTest {
 	public void doesntFireEndOfStackIfTheInterceptorsDontContinueTheStack() throws Exception {	
 		stack.start();
 		
-		verify(interceptorsExecutedEvent, never()).fire(any(InterceptorsExecuted.class));
+		verify(interceptorsExecutedEvent, never()).fire(any());
 	}
 	
 	@Test

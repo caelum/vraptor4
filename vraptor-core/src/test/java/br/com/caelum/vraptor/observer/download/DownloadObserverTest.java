@@ -22,11 +22,11 @@ import static org.hamcrest.Matchers.is;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertThat;
-import static org.mockito.Matchers.argThat;
-import static org.mockito.Matchers.eq;
+import static org.mockito.hamcrest.MockitoHamcrest.argThat;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyZeroInteractions;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.io.ByteArrayInputStream;
@@ -118,7 +118,7 @@ public class DownloadObserverTest {
 		when(controllerMethod.getMethod()).thenReturn(getMethod("download"));
 		when(result.used()).thenReturn(true);
 		downloadObserver.download(new MethodExecuted(controllerMethod, methodInfo), result);
-		verifyZeroInteractions(response);
+		verifyNoInteractions(response);
 	}
 
 	@Test
@@ -126,7 +126,7 @@ public class DownloadObserverTest {
 		when(controllerMethod.getMethod()).thenReturn(getMethod("download"));
 		when(methodInfo.getResult()).thenReturn(null);
 		downloadObserver.download(new MethodExecuted(controllerMethod, methodInfo), result);
-		verifyZeroInteractions(response);
+		verifyNoInteractions(response);
 	}
 
 	@Test

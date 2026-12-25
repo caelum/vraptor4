@@ -78,7 +78,7 @@ public class AspectStyleInterceptorHandlerTest {
 
 		verify(interceptor).intercept(Mockito.same(stack),
 				Mockito.same(controllerMethod),
-				Mockito.any(ControllerInstance.class));
+				Mockito.<ControllerInstance>any());
 	}
 
 	@Test
@@ -94,7 +94,7 @@ public class AspectStyleInterceptorHandlerTest {
 		order.verify(interceptor).intercept(
 				Mockito.same(stack),
 				Mockito.same(controllerMethod),
-				Mockito.any(ControllerInstance.class));
+				Mockito.<ControllerInstance>any());
 		order.verify(interceptor).after();
 	}
 
@@ -112,7 +112,7 @@ public class AspectStyleInterceptorHandlerTest {
 		order.verify(acceptsInterceptor).around(
 				Mockito.same(stack),
 				Mockito.same(controllerMethod),
-				Mockito.any(ControllerInstance.class));
+				Mockito.<ControllerInstance>any());
 		order.verify(acceptsInterceptor).after();
 	}
 
@@ -129,7 +129,7 @@ public class AspectStyleInterceptorHandlerTest {
 		verify(acceptsInterceptor, never()).before();
 		verify(acceptsInterceptor, never()).around(Mockito.same(stack),
 				Mockito.same(controllerMethod),
-				Mockito.any(ControllerInstance.class));
+				Mockito.<ControllerInstance>any());
 		verify(acceptsInterceptor, never()).after();
 	}
 
@@ -148,7 +148,7 @@ public class AspectStyleInterceptorHandlerTest {
 		order.verify(acceptsWithoutArgsInterceptor).around(
 				Mockito.same(stack),
 				Mockito.same(controllerMethod),
-				Mockito.any(ControllerInstance.class));
+				Mockito.<ControllerInstance>any());
 		order.verify(acceptsWithoutArgsInterceptor).after();
 	}
 
@@ -161,7 +161,7 @@ public class AspectStyleInterceptorHandlerTest {
 		aspectHandler.execute(stack, controllerMethod, currentController);
 
 		verify(simpleStackInterceptor).around(
-				Mockito.any(SimpleInterceptorStack.class));
+				Mockito.<SimpleInterceptorStack>any());
 	}
 
 	@Test
@@ -173,12 +173,12 @@ public class AspectStyleInterceptorHandlerTest {
 		aspectHandler.execute(stack, controllerMethod, null);
 
 		verify(interceptor, never()).around(
-				Mockito.any(InterceptorStack.class),
+				Mockito.<InterceptorStack>any(),
 				Mockito.same(controllerMethod),
-				Mockito.any(ControllerInstance.class));
+				Mockito.<ControllerInstance>any());
 
 		verify(stack).next(Mockito.same(controllerMethod),
-				Mockito.any(ControllerInstance.class));
+				Mockito.<ControllerInstance>any());
 	}
 
 	@Test
@@ -202,7 +202,7 @@ public class AspectStyleInterceptorHandlerTest {
 				withAnnotationAcceptor);
 
 		when(withAnnotationAcceptor.validate(Mockito.same(controllerMethod),
-			Mockito.any(ControllerInstance.class))).thenReturn(true);
+			Mockito.<ControllerInstance>any())).thenReturn(true);
 
 		aspectHandler.execute(stack, controllerMethod, new MethodLevelAcceptsController());
 
@@ -219,7 +219,7 @@ public class AspectStyleInterceptorHandlerTest {
 			InterceptorWithCustomizedAccepts.class, interceptor,withAnnotationAcceptor);
 
 		when(withAnnotationAcceptor.validate(Mockito.same(controllerMethod),
-				Mockito.any(ControllerInstance.class))).thenReturn(false);
+				Mockito.<ControllerInstance>any())).thenReturn(false);
 
 		aspectHandler.execute(stack, controllerMethod, new MethodLevelAcceptsController());
 
@@ -236,7 +236,7 @@ public class AspectStyleInterceptorHandlerTest {
 				withAnnotationAcceptor);
 
 		when(withAnnotationAcceptor.validate(Mockito.same(controllerMethod),
-			Mockito.any(ControllerInstance.class))).thenReturn(false);
+			Mockito.<ControllerInstance>any())).thenReturn(false);
 
 		aspectHandler.execute(stack, controllerMethod, aspectHandler);
 

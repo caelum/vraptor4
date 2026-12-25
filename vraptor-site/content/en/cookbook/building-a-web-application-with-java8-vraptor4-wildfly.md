@@ -86,6 +86,8 @@ To start, create a maven web project using your favorite IDE. Open the Maven con
 
 The first dependency of you project is VRaptor 4, and before we need to include `vraptor-javatime` to allow VRaptor to work with new Java Date API. And the next step will include Java EE dependencies like JSTL, JPA provider and so on. And most important: we need to declare in plugins node that we want to use Java 1.8 compilation.
 
+On WildFly 8.1, also create the `WEB-INF/beans.xml` file described in [Dependencies and prerequisites](/en/docs/dependencies-and-prerequisites). Newer versions don't need it.
+
 Now we will create our model - a simple entity to represent Events.
 
 ~~~
@@ -127,7 +129,7 @@ public class LocalDatePersistenceConverter implements AttributeConverter<LocalDa
 
     @Override
     public LocalDate convertToEntityAttribute(Date databaseValue) {
-        return databaseValue.toLocalDate();
+        return (databaseValue == null) ? null : databaseValue.toLocalDate();
     }
 }
 ~~~
@@ -230,6 +232,8 @@ In the end, we must create a jsp with a events list and the register form.
     </body>
 </html>
 ~~~
+
+Type the date in the format of your browser's language, such as `Dec 24, 2026` in English or `24/12/2026` in Portuguese.
 
 Cookbook originally posted at rsaraiva.com
 

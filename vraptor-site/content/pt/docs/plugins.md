@@ -333,24 +333,6 @@ I18n typesafe. Sem mais chaves esquecidas e exceptions pra você e seu cliente.
 [Plugin no Github](https://github.com/caelum/vraptor-biscotti).
 
 
-## VRaptor Routes
-
-Extraia e defina rotas customizadas em um arquivo de `properties`.
-
-~~~ 
-#!xml
-<dependency>
-	<groupId>br.com.caelum.vraptor</groupId>
-	<artifactId>vraptor-routes</artifactId>
-	<version>{{< version "vraptor-routes" >}}</version>
-</dependency>
-~~~ 
-
-**Nota:** a última versão deste plugin não funciona com o VRaptor {{< version "vraptor" >}}, a aplicação não inicia.
-
-[Plugin no Github](https://github.com/caelum/vraptor-routes).
-
-
 ## VRaptor Simple Validator
 
 Uma forma simples e efetiva de fazer validações programáticas.

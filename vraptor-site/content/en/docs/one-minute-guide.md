@@ -154,7 +154,7 @@ Please note how API independent this class is. Code is also extremely simple and
 | /clients/view?id=3   |  invokes view(3l) and return ${client} to the JSP |
 {.content-table}
 
-Later, you will learn how simple it is to change the URI from `/clients/view?id=3` to `/clients/view/3`, making it more friendly and elegant. In addition, there are alternatives like `vraptor-routes` that allows setting your routes in a `properties` file. If you want, you can read more about this supplement in our [plugins page](/en/docs/plugins/#vraptor-routes).
+Later, you will learn how simple it is to change the URI from `/clients/view?id=3` to `/clients/view/3`, making it more friendly and elegant.
 
 VRaptor will also be able to inject the `ClientDao` on the controller. You are good to go! Learn more about at the [10 minute guide](/en/docs/ten-minute-guide).
 

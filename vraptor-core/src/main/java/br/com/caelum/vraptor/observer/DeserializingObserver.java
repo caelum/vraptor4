@@ -19,7 +19,9 @@ import static java.util.Arrays.asList;
 import static org.slf4j.LoggerFactory.getLogger;
 
 import java.io.IOException;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 
 import javax.enterprise.context.ApplicationScoped;
 import javax.enterprise.event.Observes;
@@ -34,6 +36,8 @@ import br.com.caelum.vraptor.controller.UnsupportedMediaTypeException;
 import br.com.caelum.vraptor.core.MethodInfo;
 import br.com.caelum.vraptor.events.InterceptorsReady;
 import br.com.caelum.vraptor.events.MethodReady;
+import br.com.caelum.vraptor.http.PathParameters;
+import br.com.caelum.vraptor.http.PathParametersPopulator;
 import br.com.caelum.vraptor.ioc.Container;
 import br.com.caelum.vraptor.serialization.Deserializer;
 import br.com.caelum.vraptor.serialization.Deserializers;
@@ -95,11 +99,36 @@ public class DeserializingObserver {
 		Object[] deserialized = deserializer.deserialize(request.getInputStream(), method);
 		logger.debug("Deserialized parameters for {} are {} ", method, deserialized);
 
+		setParameters(deserialized, methodInfo, PathParameters.getNames(request));
+	}
+
+	/**
+	 * The parameters of the path have priority over the body.
+	 */
+	private void setParameters(Object[] deserialized, MethodInfo methodInfo, Collection<String> pathParameters) {
 		for (int i = 0; i < deserialized.length; i++) {
-			if (deserialized[i] != null) {
-				methodInfo.setParameter(i, deserialized[i]);
+			Object value = deserialized[i];
+			if (value == null) {
+				continue;
+			}
+
+			String name = methodInfo.getValuedParameters()[i].getName();
+			boolean isInPath = pathParameters.contains(name) && isSimple(value);
+			if (!isInPath) {
+				if (!pathParameters.isEmpty()) {
+					container.instanceFor(PathParametersPopulator.class).populate(name, value);
+				}
+				methodInfo.setParameter(i, value);
 			}
 		}
+	}
+
+	/**
+	 * Includes numbers, strings, dates and other types of the JDK, such as UUID.
+	 */
+	private static boolean isSimple(Object value) {
+		return value instanceof Enum || value.getClass().getName().startsWith("java.")
+				&& !(value instanceof Iterable) && !(value instanceof Map);
 	}
 
 	private static String mime(String contentType) {

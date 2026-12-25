@@ -51,6 +51,7 @@ import br.com.caelum.vraptor.controller.HttpMethod;
 import br.com.caelum.vraptor.core.Converters;
 import br.com.caelum.vraptor.core.DefaultReflectionProvider;
 import br.com.caelum.vraptor.http.EncodingHandler;
+import br.com.caelum.vraptor.http.MutableRequest;
 import br.com.caelum.vraptor.http.ParameterNameProvider;
 import br.com.caelum.vraptor.http.ParanamerNameProvider;
 import br.com.caelum.vraptor.http.VRaptorRequest;
@@ -331,7 +332,7 @@ public class DefaultRouterTest {
 		registerRulesFor(MyController.class);
 		final Method method = MyController.class.getMethod("starPath");
 		String url = router.urlFor(MyController.class, method, new Object[] {});
-		assertThat(router.parse(url, HttpMethod.POST, null).getMethod(), is(equalTo(method)));
+		assertThat(router.parse(url, HttpMethod.POST, mock(MutableRequest.class)).getMethod(), is(equalTo(method)));
 	}
 
 	@Test
@@ -340,7 +341,7 @@ public class DefaultRouterTest {
 		final Method method = MyController.class.getMethod("starPath");
 		router.urlFor(MyController.class, method, new Object[] {});
 		String url = router.urlFor(MyController.class, method, new Object[] {});
-		assertThat(router.parse(url, HttpMethod.POST, null).getMethod(), is(equalTo(method)));
+		assertThat(router.parse(url, HttpMethod.POST, mock(MutableRequest.class)).getMethod(), is(equalTo(method)));
 	}
 
 	private void registerRulesFor(Class<?> type) {
@@ -359,7 +360,7 @@ public class DefaultRouterTest {
 		registerRulesFor(InheritanceExample.class);
 		final Method method = MyController.class.getMethod("notAnnotated");
 		String url = router.urlFor(InheritanceExample.class, method, new Object[] {});
-		assertThat(router.parse(url, HttpMethod.POST, null).getMethod(), is(equalTo(method)));
+		assertThat(router.parse(url, HttpMethod.POST, mock(MutableRequest.class)).getMethod(), is(equalTo(method)));
 	}
 
 	@Test
@@ -367,7 +368,7 @@ public class DefaultRouterTest {
 		registerRulesFor(MyController.class);
 		final Method method = MyController.class.getMethod("customizedPath");
 		String url = router.urlFor(MyController.class, method, new Object[] {});
-		assertThat(router.parse(url, HttpMethod.POST, null).getMethod(), is(equalTo(method)));
+		assertThat(router.parse(url, HttpMethod.POST, mock(MutableRequest.class)).getMethod(), is(equalTo(method)));
 	}
 
 	@Test

@@ -15,12 +15,18 @@
  */
 package br.com.caelum.vraptor.observer;
 
+import static java.util.Arrays.asList;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.fail;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+
+import java.math.BigDecimal;
+import java.util.Date;
+import java.util.UUID;
 
 import javax.servlet.http.HttpServletRequest;
 
@@ -36,6 +42,8 @@ import br.com.caelum.vraptor.controller.UnsupportedMediaTypeException;
 import br.com.caelum.vraptor.core.MethodInfo;
 import br.com.caelum.vraptor.events.InterceptorsReady;
 import br.com.caelum.vraptor.http.ParanamerNameProvider;
+import br.com.caelum.vraptor.http.PathParameters;
+import br.com.caelum.vraptor.http.PathParametersPopulator;
 import br.com.caelum.vraptor.ioc.Container;
 import br.com.caelum.vraptor.serialization.Deserializer;
 import br.com.caelum.vraptor.serialization.Deserializers;
@@ -188,5 +196,56 @@ public class DeserializingObserverTest {
 
 		assertEquals(methodInfo.getValuedParameters()[0].getValue(), "original1");
 		assertEquals(methodInfo.getValuedParameters()[1].getValue(), "deserialized");
+	}
+
+	/**
+	 * @bug #940
+	 */
+	@Test
+	public void shouldSetPathParametersOnDeserializedObjects() throws Exception {
+		PathParametersPopulator populator = mock(PathParametersPopulator.class);
+		when(container.instanceFor(PathParametersPopulator.class)).thenReturn(populator);
+		when(request.getAttribute(PathParameters.class.getName())).thenReturn(asList("b.id"));
+
+		deserialize("first", "second");
+
+		verify(populator).populate("b", "second");
+		assertEquals(methodInfo.getValuedParameters()[1].getValue(), "second");
+	}
+
+	@Test
+	public void shouldNotOverridePathParametersWithSimpleValues() throws Exception {
+		when(container.instanceFor(PathParametersPopulator.class)).thenReturn(mock(PathParametersPopulator.class));
+		when(request.getAttribute(PathParameters.class.getName())).thenReturn(asList("a"));
+
+		for (Object simple : asList("body", 1L, true, 'a', UUID.randomUUID(), new Date(), new BigDecimal(1), Thread.State.NEW)) {
+			deserialize(simple, "second");
+
+			assertNull(methodInfo.getValuedParameters()[0].getValue());
+			assertEquals(methodInfo.getValuedParameters()[1].getValue(), "second");
+		}
+	}
+
+	@Test
+	public void shouldKeepObjectsAndListsOfTheBodyEvenIfTheirNameIsInThePath() throws Exception {
+		when(container.instanceFor(PathParametersPopulator.class)).thenReturn(mock(PathParametersPopulator.class));
+		when(request.getAttribute(PathParameters.class.getName())).thenReturn(asList("a", "b"));
+		Object object = new DummyResource();
+
+		deserialize(object, asList("item"));
+
+		assertEquals(methodInfo.getValuedParameters()[0].getValue(), object);
+		assertEquals(methodInfo.getValuedParameters()[1].getValue(), asList("item"));
+	}
+
+	private void deserialize(Object... values) throws Exception {
+		final Deserializer deserializer = mock(Deserializer.class);
+		methodInfo.setControllerMethod(consumeXml);
+
+		when(request.getContentType()).thenReturn("application/xml");
+		when(deserializer.deserialize(null, consumeXml)).thenReturn(values);
+		when(deserializers.deserializerFor("application/xml", container)).thenReturn(deserializer);
+
+		observer.deserializes(new InterceptorsReady(consumeXml), request, methodInfo, status);
 	}
 }

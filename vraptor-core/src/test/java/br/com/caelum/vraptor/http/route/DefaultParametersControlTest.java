@@ -27,6 +27,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.lang.reflect.Method;
+import java.util.Arrays;
 import java.util.Collections;
 
 import org.junit.Before;
@@ -41,6 +42,7 @@ import br.com.caelum.vraptor.http.EncodingHandler;
 import br.com.caelum.vraptor.http.MutableRequest;
 import br.com.caelum.vraptor.http.ParameterNameProvider;
 import br.com.caelum.vraptor.http.ParanamerNameProvider;
+import br.com.caelum.vraptor.http.PathParameters;
 
 public class DefaultParametersControlTest {
 
@@ -64,6 +66,12 @@ public class DefaultParametersControlTest {
 		DefaultParametersControl control = getDefaultParameterControlForUrl("/clients/{dog.id}");
 		control.fillIntoRequest("/clients/45", request);
 		verify(request).setParameter("dog.id", new String[] {"45"});
+	}
+
+	@Test
+	public void shouldSayWhichParametersAreInThePath() {
+		getDefaultParameterControlForUrl("/clients/{dog.id}/{name*}").fillIntoRequest("/clients/45/rex", request);
+		verify(request).setAttribute(PathParameters.class.getName(), Arrays.asList("dog.id", "name"));
 	}
 
 	private DefaultParametersControl getDefaultParameterControlForUrl(String url) {

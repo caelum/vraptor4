@@ -38,6 +38,7 @@ import br.com.caelum.vraptor.core.Converters;
 import br.com.caelum.vraptor.http.EncodingHandler;
 import br.com.caelum.vraptor.http.MutableRequest;
 import br.com.caelum.vraptor.http.Parameter;
+import br.com.caelum.vraptor.http.PathParameters;
 import br.com.caelum.vraptor.util.StringUtils;
 
 /**
@@ -154,6 +155,7 @@ public class DefaultParametersControl implements ParametersControl {
 
 	@Override
 	public void fillIntoRequest(String uri, MutableRequest request) {
+		PathParameters.setNames(request, parameters);
 		Matcher m = pattern.matcher(uri);
 		m.matches();
 		for (int i = 0; i < parameters.size(); i++) {

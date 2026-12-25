@@ -116,6 +116,7 @@ public class I18nMessageSerializationTest {
 
 
 	private String result() {
+		writer.flush();
 		return new String(stream.toByteArray());
 	}
 

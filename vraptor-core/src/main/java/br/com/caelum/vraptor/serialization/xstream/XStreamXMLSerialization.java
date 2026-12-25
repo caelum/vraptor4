@@ -15,8 +15,9 @@
  */
 package br.com.caelum.vraptor.serialization.xstream;
 
+import java.io.FilterWriter;
 import java.io.IOException;
-import java.io.PrintWriter;
+import java.io.Writer;
 
 import javax.annotation.PostConstruct;
 import javax.enterprise.context.RequestScoped;
@@ -89,7 +90,7 @@ public class XStreamXMLSerialization implements XMLSerialization {
 
 	protected HierarchicalStreamWriter getWriter() {
 		try {
-			PrintWriter writer = response.getWriter();
+			Writer writer = new NonFlushingWriter(response.getWriter());
 			return indented ? new PrettyPrintWriter(writer) : new CompactWriter(writer);
 		} catch (IOException e) {
 			throw new ResultException("Unable to serialize data", e);
@@ -100,5 +101,21 @@ public class XStreamXMLSerialization implements XMLSerialization {
 	public <T> Serializer from(T object, String alias) {
 		response.setContentType("application/xml");
 		return getSerializer().from(object, alias);
+	}
+
+	/**
+	 * XStream flushes the writer after the root element. That would commit the response before the interceptors finish,
+	 * and they couldn't change it anymore.
+	 */
+	private static class NonFlushingWriter extends FilterWriter {
+
+		NonFlushingWriter(Writer writer) {
+			super(writer);
+		}
+
+		@Override
+		public void flush() {
+			// the server does it when the request ends
+		}
 	}
 }

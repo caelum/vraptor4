@@ -53,7 +53,8 @@ public class XStreamSerializerTest extends XStreamXMLSerializationTest {
 		environment = mock(Environment.class);
 
 		HttpServletResponse response = mock(HttpServletResponse.class);
-		when(response.getWriter()).thenReturn(new PrintWriter(stream));
+		writer = new PrintWriter(stream);
+		when(response.getWriter()).thenReturn(writer);
 
 		List<Converter> converters = new ArrayList<>();
 		converters.add(new CalendarConverter());

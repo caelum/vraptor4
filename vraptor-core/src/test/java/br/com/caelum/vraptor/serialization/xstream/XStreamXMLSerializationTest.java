@@ -57,6 +57,7 @@ public class XStreamXMLSerializationTest {
 
 	protected XStreamXMLSerialization serialization;
 	protected ByteArrayOutputStream stream;
+	protected PrintWriter writer;
 	protected Environment environment;
 
 	@Before
@@ -65,7 +66,8 @@ public class XStreamXMLSerializationTest {
 		environment = mock(Environment.class);
 
 		HttpServletResponse response = mock(HttpServletResponse.class);
-		when(response.getWriter()).thenReturn(new PrintWriter(stream));
+		writer = new PrintWriter(stream);
+		when(response.getWriter()).thenReturn(writer);
 
 		serialization = new XStreamXMLSerialization(response, cleanInstance(new CalendarConverter()), environment);
 	}
@@ -502,7 +504,17 @@ public class XStreamXMLSerializationTest {
 		assertThat(result(), is("<withAliasedAttribute><aliased><def>Duh!</def></aliased></withAliasedAttribute>"));
 	}
 
+	/**
+	 * @bug #1035
+	 */
+	@Test
+	public void shouldNotFlushTheResponse() {
+		serialization.from(new Address("street")).serialize();
+		assertThat("bytes already sent", stream.size(), is(0));
+	}
+
 	private String result() {
+		writer.flush();
 		return new String(stream.toByteArray());
 	}
 

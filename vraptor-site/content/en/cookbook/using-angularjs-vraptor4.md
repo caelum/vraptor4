@@ -11,7 +11,7 @@ That project is based in the vraptor-blank-project(avaliable in [official reposi
 
 The first step is download the vraptor-blank-project. You can run that with just a command line `mvn jetty:run` in the root project folder. Some observations:
 
-- You can have problem with relation the project version, because the version is a snapshot. So, maybe is necessary change the blank project version to the last VRaptor available version.
+- Before that, change the version of the blank project in the `pom.xml` to `{{< version "vraptor" >}}`. The original version is a snapshot, which isn't available on Maven Central.
 - Avoid the command `mvn tomcat7:run`, because it renders the links created with `linkTo` empty. Look the [discussion](https://groups.google.com/forum/#!topic/caelum-vraptor/sYwCOX0ICWw) about tomcat plugin.
 
 Ok! Our project is running, so let's begin program!

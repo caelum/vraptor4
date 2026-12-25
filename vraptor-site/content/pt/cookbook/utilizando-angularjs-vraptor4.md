@@ -10,7 +10,7 @@ Você pode acessar o [vraptor-blank-project-angular](https://github.com/angelisk
 
 O primeiro passo é baixar o vraptor-blank-project, você pode executá-lo com o comando `mvn jetty:run` na raiz do projeto. Aqui valem algumas observações:
 
- - Você pode ter um problema com relação a versão do projeto blank, pois ela diz respeito a um snapshot, então talvez seja necessário alterar o version do projeto blank para a ultima versão disponível do VRaptor.
+ - Antes disso, altere a versão do projeto blank no `pom.xml` para `{{< version "vraptor" >}}`. A versão original é um snapshot, que não está disponível no Maven Central.
  - Evite o comando `mvn tomcat7:run`, pois ele deixa vazios os links criados com o `linkTo`. Vale a pena dar uma olhada [nessa thread](https://groups.google.com/forum/#!topic/caelum-vraptor/sYwCOX0ICWw) do grupo, relacionada ao plugin do tomcat.
 
 Beleza! Tudo certo, nosso projeto está rodando, então vamos começar a programar!

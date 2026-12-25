@@ -352,24 +352,6 @@ I18n typesafe library. No more missing keys and exceptions for you and your clie
 
 [Plugin page at Github](https://github.com/caelum/vraptor-biscotti).
 
-## VRaptor Routes
-
-Extract and define custom routes on a `properties` file.
-
-~~~ 
-#!xml
-<dependency>
-	<groupId>br.com.caelum.vraptor</groupId>
-	<artifactId>vraptor-routes</artifactId>
-	<version>{{< version "vraptor-routes" >}}</version>
-</dependency>
-~~~ 
-
-**Note:** the last version of this plugin doesn't work with VRaptor {{< version "vraptor" >}}, the application doesn't start.
-
-[Plugin page at Github](https://github.com/caelum/vraptor-routes).
-
-
 ## VRaptor Simple Validator
 
 A simple and effective way to do programmatic validations.

@@ -300,6 +300,8 @@ result.use(xml()).from(user).exclude("email").serialize(); // exclude the email 
 result.use(xml()).from(user).excludeAll().serialize(); // excludes all fields
 ~~~ 
 
+**Note:** a field is included or excluded in every object of the same class, not only in the path you write. For example, `include("manager", "manager.address", "deputy")` also includes the address of `deputy`, if both are of the class `Person`. When the same class needs different fields in each place, use a specific class for one of them.
+
 The default behavior of JSON serialization is exclude atributes with `null` values, but it's possible to change this behavior by calling `serializeNulls` method:
 
 ~~~

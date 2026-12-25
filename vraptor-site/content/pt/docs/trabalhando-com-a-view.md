@@ -300,6 +300,8 @@ result.use(xml()).from(usuario).exclude("email").serialize(); // excluir o campo
 result.use(xml()).from(usuario).excludeAll().serialize(); // exclui todos os campos
 ~~~ 
 
+**Nota:** um campo é incluído ou excluído em todos os objetos da mesma classe, e não só no caminho que você escreveu. Por exemplo, `include("gerente", "gerente.endereco", "substituto")` também inclui o endereço do `substituto`, se os dois forem da classe `Pessoa`. Quando a mesma classe precisa de campos diferentes em cada lugar, use uma classe específica para um deles.
+
 Por padrão atributos com valores `null` não são serializados no json, é possível modificar este comportamento chamando o método `serializeNulls`:
 ~~~
 #!java

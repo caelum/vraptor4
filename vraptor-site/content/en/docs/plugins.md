@@ -6,7 +6,7 @@ title: Plugins
 
 Plugins are extensions that adds some feature to VRaptor core. It's useful for some situations like access a database under JPA or Hibernate, to send e-mails and more.
 
-The plugins are separate projects, and most of them had their last release between 2014 and 2018. Some bring old versions of CDI and Jandex, and VRaptor doesn't start with them. To avoid that, set these versions in your `pom.xml`:
+The plugins are separate projects, and most of them had their last release between 2014 and 2018. Some bring old versions of CDI, Jandex and Javassist, which VRaptor doesn't work with. To avoid that, set these versions in your `pom.xml`:
 
 ~~~
 #!xml
@@ -21,6 +21,11 @@ The plugins are separate projects, and most of them had their last release betwe
 			<groupId>org.jboss</groupId>
 			<artifactId>jandex</artifactId>
 			<version>2.0.5.Final</version>
+		</dependency>
+		<dependency>
+			<groupId>org.javassist</groupId>
+			<artifactId>javassist</artifactId>
+			<version>3.30.2-GA</version>
 		</dependency>
 	</dependencies>
 </dependencyManagement>

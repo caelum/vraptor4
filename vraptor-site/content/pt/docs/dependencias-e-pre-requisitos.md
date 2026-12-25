@@ -4,14 +4,14 @@ title: Dependências e pré-requisitos
 
 # Dependências e pré-requisitos
 
-O VRaptor 4.3 depende diretamente do CDI 2.0, que faz parte do Java EE 8, portanto só funcionará nos servidores que suportem essa versão do CDI. Também é necessário possuir o JDK 8. O JDK 11 ou mais novo não é suportado: o VRaptor não inicia, pois esses JDKs não incluem mais o JAXB.
+O VRaptor 4.3 depende diretamente do CDI 2.0, que faz parte do Java EE 8, portanto só funcionará nos servidores que suportem essa versão do CDI. Também é necessário possuir o JDK 8, 11 ou 17.
 
-O Servidor de Aplicações já testado é o WildFly 18.
+Os Servidores de Aplicações já testados são o WildFly 18 e o 26.1.
 
 E os Servlet Containers suportados são:
 
-* Tomcat 8.5 e 9 (+ jars do Weld 3 e da JSTL)
-* Jetty 9.4 (+ jars do Weld 3)
+* Tomcat 8.5 e 9 (+ jars do Weld 3.1 e da JSTL)
+* Jetty 9.4 (+ jars do Weld 3.1)
 
 Ao usar um Servlet Container como o Tomcat ou Jetty, é preciso adicionar os <a href="#cdi">jars do Weld</a>, além do seguinte listener em seu `web.xml`, para que seja possível ativar o CDI:
 
@@ -88,13 +88,13 @@ Caso você utilize um Servlet Container (como o Tomcat ou Jetty), você precisar
 <dependency>
 	<groupId>org.jboss.weld.servlet</groupId>
 	<artifactId>weld-servlet-core</artifactId>
-	<version>3.0.4.Final</version>
+	<version>3.1.9.Final</version>
 </dependency>
 
 <dependency>
 	<groupId>org.jboss.weld</groupId>
 	<artifactId>weld-core-impl</artifactId>
-	<version>3.0.4.Final</version>
+	<version>3.1.9.Final</version>
 </dependency>
 ~~~
 
@@ -204,9 +204,9 @@ Se você usa um servidor de aplicações não é necessário adicionar a depend�
 ~~~
 #!xml
 <dependency>
-	<groupId>org.hibernate</groupId>
+	<groupId>org.hibernate.validator</groupId>
 	<artifactId>hibernate-validator-cdi</artifactId>
-	<version>5.1.1.Final</version>
+	<version>6.2.6.Final</version>
 </dependency>
 ~~~
 

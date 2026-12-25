@@ -6,7 +6,7 @@ title: Migrating from VRaptor 3
 
 ## Java 8 and CDI 2.0
 
-To use VRaptor you need a JDK 8 and an Application Server or Servlet Container that supports Servlets 3.1 or newer. You can see which ones [here](/en/docs/dependencies-and-prerequisites).
+To use VRaptor you need JDK 8, 11 or 17 and an Application Server or Servlet Container that supports Servlets 3.1 or newer. You can see which ones [here](/en/docs/dependencies-and-prerequisites).
 
 
 ## Beans.xml

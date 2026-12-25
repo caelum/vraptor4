@@ -5,14 +5,14 @@ title: Dependencies and prerequisites
 # Dependencies and prerequisites
 
 VRaptor 4.3 depends directly on CDI 2.0, which is part of Java EE 8, so it will work only in servers that support
-this version of CDI. You also need JDK 8. JDK 11 or newer isn't supported: VRaptor doesn't start, because these JDKs no longer include JAXB.
+this version of CDI. You also need JDK 8, 11 or 17.
 
-The Application Server already tested is WildFly 18.
+The Application Servers already tested are WildFly 18 and 26.1.
 
 And Servlet Containers supported are:
 
-* Tomcat 8.5 and 9 (+ Weld 3 and JSTL jars)
-* Jetty 9.4 (+ Weld 3 jars)
+* Tomcat 8.5 and 9 (+ Weld 3.1 and JSTL jars)
+* Jetty 9.4 (+ Weld 3.1 jars)
 
 To use the mentioned Servlet Containers its also necessary to add
 the <a href="#cdi">Weld jars</a> and the following listener to your `web.xml` file to activate CDI:
@@ -98,13 +98,13 @@ If you are using a Servlet Container (such as Tomcat or Jetty), you need to add 
 <dependency>
 	<groupId>org.jboss.weld.servlet</groupId>
 	<artifactId>weld-servlet-core</artifactId>
-	<version>3.0.4.Final</version>
+	<version>3.1.9.Final</version>
 </dependency>
 
 <dependency>
 	<groupId>org.jboss.weld</groupId>
 	<artifactId>weld-core-impl</artifactId>
-	<version>3.0.4.Final</version>
+	<version>3.1.9.Final</version>
 </dependency>
 ~~~
 
@@ -235,9 +235,9 @@ Validator*, to your project:
 ~~~
 #!xml
 <dependency>
-	<groupId>org.hibernate</groupId>
+	<groupId>org.hibernate.validator</groupId>
 	<artifactId>hibernate-validator-cdi</artifactId>
-	<version>5.1.1.Final</version>
+	<version>6.2.6.Final</version>
 </dependency>
 ~~~
 

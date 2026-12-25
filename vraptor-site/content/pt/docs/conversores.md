@@ -40,7 +40,7 @@ São suportados utilizando o padrão de localização da sua aplicação. `Doubl
 
 Existem conversores para os principais tipos do Joda-time como `DateTime`, `LocalDate`, `LocalDateTime` e `LocalTime`. Os conversores do Joda-time estão disponíveis usando o plugin [vraptor-jodatime](/pt/docs/plugins/#joda-time).
 
-Se você está usando JDK 8, você pode tirar proveito dos conversores do pacote `java.time`, que estão disponíveis usando o plugin [vraptor-java8](/pt/docs/plugins/#vraptor-java-8).
+Você pode tirar proveito dos conversores do pacote `java.time` usando o plugin [vraptor-java8](/pt/docs/plugins/#vraptor-java-8).
 
 ## Mensagem de erro de conversão
 

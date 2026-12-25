@@ -17,5 +17,5 @@ Caso prefira, você pode fazer o download diretamente pelo [Maven Central](https
 Em nosso repositório no GitHub você também encontrará o nosso projeto de exemplo, o [`vraptor-musicjungle`](https://github.com/caelum/vraptor4/tree/vraptor-parent-{{< version "vraptor" >}}/vraptor-musicjungle).
 E também o [`vraptor-blank-project`](https://github.com/caelum/vraptor4/tree/vraptor-parent-{{< version "vraptor" >}}/vraptor-blank-project), um projeto base já configurado com todas as dependências necessárias.
 
-Antes de usar um deles, altere a versão dele no `pom.xml` para `{{< version "vraptor" >}}`. Depois execute `mvn jetty:run` com o JDK 8, ou execute `mvn package` e
+Antes de usar um deles, altere a versão dele no `pom.xml` para `{{< version "vraptor" >}}`. Depois execute `mvn jetty:run`, ou execute `mvn package` e
 copie o `war` gerado para a pasta `webapps` de um Tomcat 9.

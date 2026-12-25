@@ -12,10 +12,30 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - jdk: 8
+            # maven:3.9.16-eclipse-temurin-8-noble
+            image: maven@sha256:0f402712b7a469189cfea5ec69cdcadcb32b22aaf1ea62777ab925c3d8470175
+          - jdk: 11
+            # maven:3.9.16-eclipse-temurin-11-noble
+            image: maven@sha256:7bb84a451705605a47d24eb844d4d9ab03e33e131a507db76aafe25db3907f64
+          - jdk: 17
+            # maven:3.9.16-eclipse-temurin-17-noble
+            image: maven@sha256:1a352420f7aba21f5ad08df31bab55f74c013fb491f1ae8ab1dd7ff9ed698584
+            # XStream 1.4.10 reads private fields of these packages. Remove this when it is updated
+            java-options: >-
+              --add-opens=java.base/java.util=ALL-UNNAMED
+              --add-opens=java.base/java.lang.reflect=ALL-UNNAMED
+              --add-opens=java.base/java.text=ALL-UNNAMED
+              --add-opens=java.desktop/java.awt.font=ALL-UNNAMED
+    name: build (JDK ${{ matrix.jdk }})
     container:
-      # maven:3.9.16-eclipse-temurin-8-noble
-      image: maven@sha256:0f402712b7a469189cfea5ec69cdcadcb32b22aaf1ea62777ab925c3d8470175
+      image: ${{ matrix.image }}
       env:
+        JAVA_TOOL_OPTIONS: ${{ matrix.java-options }}
         # JstlLocalizationTest skips tests unless the default locale is exactly "en"
         LANG: C.UTF-8
         LC_ALL: C.UTF-8

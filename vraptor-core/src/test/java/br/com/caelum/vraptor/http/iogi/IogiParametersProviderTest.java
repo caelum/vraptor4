@@ -72,6 +72,8 @@ import br.com.caelum.iogi.reflection.Target;
 import br.com.caelum.vraptor.Result;
 import br.com.caelum.vraptor.controller.ControllerMethod;
 import br.com.caelum.vraptor.controller.DefaultControllerMethod;
+import br.com.caelum.vraptor.converter.ConversionException;
+import br.com.caelum.vraptor.converter.ConversionMessage;
 import br.com.caelum.vraptor.converter.Converter;
 import br.com.caelum.vraptor.converter.LongConverter;
 import br.com.caelum.vraptor.converter.PrimitiveLongConverter;
@@ -504,6 +506,137 @@ public class IogiParametersProviderTest {
 		assertThat(errors, hasSize(1));
 		assertThat(errors.get(0), hasMessage("asdf is not a valid number."));
 		assertThat(errors.get(0).getCategory(), is("xyz"));
+	}
+
+	/**
+	 * @bug #1013
+	 */
+	@Test
+	public void shouldUseTheFullPathAsCategoryOfConversionErrors() throws Exception {
+		assertThat(categoryOfErrorIn("order.number"), is("order.number"));
+		assertThat(categoryOfErrorIn("order.customer.age"), is("order.customer.age"));
+		assertThat(categoryOfErrorIn("order.items[0].price"), is("order.items[0].price"));
+		assertThat(categoryOfErrorIn("order.items[3].customer.age"), is("order.items[3].customer.age"));
+		assertThat(categoryOfErrorIn("order.codes[1]"), is("order.codes[1]"));
+		assertThat(categoryOfErrorIn("order.codes"), is("order.codes"));
+		assertThat(categoryOfErrorIn("order.ratings[1]"), is("order.ratings[1]"));
+	}
+
+	@Test
+	public void shouldUseTheFullPathOfEachConversionError() throws Exception {
+		requestParametersAre(ImmutableMap.of("order.customer.age", new String[] {"a"}, "order.items[0].price", new String[] {"b"},
+				"order.items[1].price", new String[] {"c"}, "order.number", new String[] {"d"}));
+		getFirstParameterFor(method(OrderController.class, OrderController.class, "add", Order.class));
+
+		List<String> categories = new ArrayList<>();
+		for (Message error : errors) {
+			categories.add(error.getCategory());
+		}
+		assertThat(categories, containsInAnyOrder("order.customer.age", "order.items[0].price", "order.items[1].price", "order.number"));
+	}
+
+	@Test
+	public void shouldUseTheFullPathWhenAnObjectHasItsOwnConverter() throws Exception {
+		when(converters.existsFor(Customer.class)).thenReturn(true);
+		when(converters.to(Customer.class)).thenReturn(new CustomerConverter());
+
+		requestParametersAre(ImmutableMap.of("customer", new String[] {"1"}, "customer.age", new String[] {"abc"}));
+		getFirstParameterFor(method(OrderController.class, OrderController.class, "edit", Customer.class));
+
+		assertThat(errors, hasSize(1));
+		assertThat(errors.get(0).getCategory(), is("customer.age"));
+	}
+
+	@Test
+	public void shouldNotUseRequestAttributesAsPropertiesOfConvertedObjects() throws Exception {
+		when(converters.existsFor(Customer.class)).thenReturn(true);
+		when(converters.to(Customer.class)).thenReturn(new CustomerConverter());
+		when(request.getAttribute("age")).thenReturn(7L);
+
+		requestParametersAre(ImmutableMap.of("customer", new String[] {"1"}, "customer.age", new String[] {"42"}));
+		Customer customer = getFirstParameterFor(method(OrderController.class, OrderController.class, "edit", Customer.class));
+
+		assertThat(customer.age, is(42L));
+	}
+
+	@Test
+	public void shouldUseTheNameOfArraysWithTheirOwnConverter() throws Exception {
+		when(converters.existsFor(byte[].class)).thenReturn(true);
+		when(converters.to(byte[].class)).thenReturn(new FailingConverter<byte[]>());
+
+		requestParameterIs("data", "abc");
+		getFirstParameterFor(method(OrderController.class, OrderController.class, "upload", byte[].class));
+		assertThat(errors.get(0).getCategory(), is("data"));
+
+		assertThat(categoryOfErrorIn("order.document"), is("order.document"));
+	}
+
+	private String categoryOfErrorIn(String parameter) throws Exception {
+		errors.clear();
+		requestParameterIs(parameter, "abc");
+		getFirstParameterFor(method(OrderController.class, OrderController.class, "add", Order.class));
+
+		assertThat(errors, hasSize(1));
+		return errors.get(0).getCategory();
+	}
+
+	static class OrderController {
+		void add(Order order) {
+		}
+		void edit(Customer customer) {
+		}
+		void upload(byte[] data) {
+		}
+	}
+
+	static class CustomerConverter implements Converter<Customer> {
+		@Override
+		public Customer convert(String value, Class<? extends Customer> type) {
+			return new Customer();
+		}
+	}
+
+	static class FailingConverter<T> implements Converter<T> {
+		@Override
+		public T convert(String value, Class<? extends T> type) {
+			throw new ConversionException(new ConversionMessage("invalid", value));
+		}
+	}
+
+	public static class Order {
+		public void setNumber(Long number) { }
+		public void setVersion(long version) { }
+		public void setDocument(byte[] document) { }
+		public void setCustomer(Customer customer) { }
+		public void setItems(List<Item> items) { }
+		public void setCodes(List<Long> codes) { }
+		public void setRatings(Long[] ratings) { }
+	}
+
+	public static class Customer {
+		private Long age;
+		public void setAge(Long age) { this.age = age; }
+	}
+
+	public static class Item {
+		public void setPrice(Long price) { }
+		public void setCustomer(Customer customer) { }
+	}
+
+	@Test
+	public void shouldAddConversionErrorsOfPrimitiveTypes() throws Exception {
+		requestParameterIs("xyz", "abc");
+		Long xyz = getFirstParameterFor(method("primitive", long.class));
+
+		assertThat("arguments stay null, so that the method isn't executed", xyz, nullValue());
+		assertThat(errors, hasSize(1));
+
+		errors.clear();
+		requestParameterIs("order.version", "abc");
+		getFirstParameterFor(method(OrderController.class, OrderController.class, "add", Order.class));
+
+		assertThat(errors, hasSize(1));
+		assertThat(errors.get(0).getCategory(), is("order.version"));
 	}
 
 	@Test

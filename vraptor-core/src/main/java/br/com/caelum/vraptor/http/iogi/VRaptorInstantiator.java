@@ -17,6 +17,9 @@
 
 package br.com.caelum.vraptor.http.iogi;
 
+import java.util.ArrayDeque;
+import java.util.Collection;
+import java.util.Deque;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -48,6 +51,8 @@ import br.com.caelum.vraptor.core.Converters;
 import br.com.caelum.vraptor.http.InvalidParameterException;
 import br.com.caelum.vraptor.validator.Message;
 
+import com.google.common.base.Defaults;
+import com.google.common.base.Joiner;
 import com.google.common.collect.ImmutableList;
 
 @RequestScoped
@@ -57,6 +62,7 @@ public class VRaptorInstantiator implements InstantiatorWithErrors, Instantiator
 	
 	private MultiInstantiator multiInstantiator;
 	private List<Message> errors;
+	private final Deque<String> path = new ArrayDeque<>();
 	
 	private final Converters converters;
 	private final DependencyProvider provider;
@@ -118,11 +124,35 @@ public class VRaptorInstantiator implements InstantiatorWithErrors, Instantiator
 	@Override
 	public Object instantiate(Target<?> target, Parameters parameters) {
 		try {
-			return multiInstantiator.instantiate(target, parameters);
+			return instantiateInPath(multiInstantiator, target, parameters);
 		} catch(Exception e) {
 			handleException(target, e);
 			return null;
 		}
+	}
+
+	private Object instantiateInPath(Instantiator<?> instantiator, Target<?> target, Parameters parameters) {
+		if (hasElements(target)) {
+			// only the elements are part of the path, and they have the same name as their list or array
+			return instantiator.instantiate(target, parameters);
+		}
+
+		path.addLast(nameWithIndex(target, parameters));
+		try {
+			return instantiator.instantiate(target, parameters);
+		} finally {
+			path.removeLast();
+		}
+	}
+
+	private boolean hasElements(Target<?> target) {
+		Class<?> type = target.getClassType();
+		return (type.isArray() || Collection.class.isAssignableFrom(type)) && !converters.existsFor(type);
+	}
+
+	private static String nameWithIndex(Target<?> target, Parameters parameters) {
+		List<Parameter> params = parameters.forTarget(target);
+		return params.isEmpty() ? target.getName() : params.get(0).getFirstNameComponentWithDecoration();
 	}
 	private void handleException(Target<?> target, Throwable e) {
 		if (e.getCause() == null) {
@@ -170,12 +200,20 @@ public class VRaptorInstantiator implements InstantiatorWithErrors, Instantiator
 				return converterForTarget(target).convert(parameter.getValue(), target.getClassType());
 			} catch (ConversionException ex) {
 				logger.debug("Could not convert target", ex);
-				errors.add(ex.getValidationMessage().withCategory(target.getName()));
+				errors.add(ex.getValidationMessage().withCategory(Joiner.on('.').join(path)));
+				return valueAfterError(target);
 			} catch (IllegalStateException e) {
 				logger.debug("An error occured while getting validation message", e);
 				return setPropertiesAfterConversions(target, parameters);
 			}
-			return null;
+		}
+
+		/**
+		 * Null can't be set on fields of primitive types. The arguments stay null, so that the method isn't executed.
+		 */
+		private Object valueAfterError(Target<?> target) {
+			boolean isArgument = path.size() == 1;
+			return isArgument ? null : Defaults.defaultValue(target.getClassType());
 		}
 
 		private boolean isSupportedCollection(Target<?> target) {
@@ -190,7 +228,7 @@ public class VRaptorInstantiator implements InstantiatorWithErrors, Instantiator
 
 			Object converted = converterForTarget(target).convert(parameter == null? null : parameter.getValue(), target.getClassType());
 
-			return new NewObject(this, parameters.focusedOn(target), converted).valueWithPropertiesSet();
+			return new NewObject(new PropertyInstantiator(), parameters.focusedOn(target), converted).valueWithPropertiesSet();
 		}
 
 		private Parameter findParamFor(List<Parameter> params, Target<?> target) {
@@ -205,6 +243,19 @@ public class VRaptorInstantiator implements InstantiatorWithErrors, Instantiator
 		@SuppressWarnings("unchecked")
 		private Converter<Object> converterForTarget(Target<?> target) {
 			return (Converter<Object>) converters.to(target.getClassType());
+		}
+
+		private final class PropertyInstantiator implements Instantiator<Object> {
+
+			@Override
+			public boolean isAbleToInstantiate(Target<?> target) {
+				return true;
+			}
+
+			@Override
+			public Object instantiate(Target<?> target, Parameters parameters) {
+				return instantiateInPath(VRaptorTypeConverter.this, target, parameters);
+			}
 		}
 	}
 }

@@ -465,6 +465,19 @@ public void add(Customer customer) {
 
 **Warning**: VRaptor will return `415 (Unsupported Media Type)` if the media type is not supported.
 
+You can also take part of the object from the URI:
+
+~~~ 
+#!java
+@Consumes("application/json")
+@Post("/companies/{customer.companyId}/customers")
+public void add(Customer customer) {
+    customerDAO.save(customer);
+}
+~~~ 
+
+VRaptor reads the customer from the JSON, and then sets its field `companyId` with the value of the URI, which has priority if the JSON also has a `companyId`. If the value can't be converted to the type of the field, VRaptor returns `400 (Bad Request)`. Other request parameters, such as the ones of the query string, don't change an object that was read from the JSON.
+
 
 ## Handling exceptions
 

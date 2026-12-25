@@ -22,7 +22,8 @@ import javax.annotation.Priority;
 import javax.enterprise.context.Dependent;
 import javax.enterprise.inject.Alternative;
 import javax.interceptor.Interceptor;
-import javax.xml.bind.DatatypeConverter;
+
+import br.com.caelum.vraptor.serialization.ISO8601Calendar;
 
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonDeserializer;
@@ -46,11 +47,11 @@ public class CalendarGsonConverter implements JsonDeserializer<Calendar>, JsonSe
 
 	@Override
 	public Calendar deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
-		return DatatypeConverter.parseDate(json.getAsString());
+		return ISO8601Calendar.parse(json.getAsString());
 	}
 
 	@Override
 	public JsonElement serialize(Calendar calendar, Type typeOfSrc, JsonSerializationContext context) {
-		return new JsonPrimitive(DatatypeConverter.printDateTime(calendar));
+		return new JsonPrimitive(ISO8601Calendar.format(calendar));
 	}
 }

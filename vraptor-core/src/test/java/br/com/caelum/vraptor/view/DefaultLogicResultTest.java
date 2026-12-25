@@ -57,6 +57,7 @@ import br.com.caelum.vraptor.http.ParanamerNameProvider;
 import br.com.caelum.vraptor.http.route.Router;
 import br.com.caelum.vraptor.interceptor.TypeNameExtractor;
 import br.com.caelum.vraptor.ioc.Container;
+import br.com.caelum.vraptor.proxy.BridgeMethodsTest;
 import br.com.caelum.vraptor.proxy.JavassistProxifier;
 import br.com.caelum.vraptor.proxy.Proxifier;
 import br.com.caelum.vraptor.validator.Message;
@@ -142,6 +143,17 @@ public class DefaultLogicResultTest {
 		assertThat(component.calls, is(0));
 		logicResult.forwardTo(MyComponent.class).base();
 		assertThat(component.calls, is(1));
+
+		verify(dispatcher).forward(request, response);
+	}
+
+	@Test
+	public void shouldForwardToMethodInheritedFromNonPublicClassOfAnotherPackage() throws Exception {
+		when(container.instanceFor(BridgeMethodsTest.Child.class)).thenReturn(new BridgeMethodsTest.Child());
+		when(resolver.pathFor(any(ControllerMethod.class))).thenReturn("Abc123");
+		when(request.getRequestDispatcher("Abc123")).thenReturn(dispatcher);
+
+		logicResult.forwardTo(BridgeMethodsTest.Child.class).save("entity");
 
 		verify(dispatcher).forward(request, response);
 	}

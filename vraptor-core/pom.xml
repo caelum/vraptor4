@@ -37,7 +37,7 @@
 		<dependency>
 			<groupId>org.javassist</groupId>
 			<artifactId>javassist</artifactId>
-			<version>3.18.1-GA</version>
+			<version>3.30.2-GA</version>
 		</dependency>
 		
 		<dependency>
@@ -100,7 +100,7 @@
 		<dependency>
 			<groupId>org.jboss.weld.se</groupId>
 			<artifactId>weld-se-core</artifactId>
-			<version>3.0.4.Final</version>
+			<version>3.1.9.Final</version>
 			<scope>provided</scope>
 		</dependency>
 		
@@ -133,16 +133,16 @@
 		
 		<!-- bean validation -->
 		<dependency>
-			<groupId>javax.validation</groupId>
-			<artifactId>validation-api</artifactId>
-			<version>1.1.0.Final</version>
+			<groupId>jakarta.validation</groupId>
+			<artifactId>jakarta.validation-api</artifactId>
+			<version>2.0.2</version>
 			<scope>compile</scope>
 		</dependency>
 		
 		<dependency>
-			<groupId>org.hibernate</groupId>
+			<groupId>org.hibernate.validator</groupId>
 			<artifactId>hibernate-validator-cdi</artifactId>
-			<version>5.1.1.Final</version>
+			<version>6.2.6.Final</version>
 			<scope>provided</scope>
 		</dependency>
 		
@@ -235,8 +235,8 @@
 		</dependency>
 		<dependency>
 			<groupId>org.jboss.arquillian.container</groupId>
-			<artifactId>arquillian-weld-ee-embedded-1.1</artifactId>
-			<version>1.0.0.CR3</version>
+			<artifactId>arquillian-weld-embedded</artifactId>
+			<version>2.1.0.Final</version>
 			<scope>test</scope>
 		</dependency>
 		<!-- /test libs -->
@@ -248,7 +248,7 @@
 			<dependency>
 				<groupId>org.jboss.arquillian</groupId>
 				<artifactId>arquillian-bom</artifactId>
-				<version>1.1.5.Final</version>
+				<version>1.6.0.Final</version>
 				<scope>import</scope>
 				<type>pom</type>
 			</dependency>

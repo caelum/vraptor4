@@ -44,6 +44,7 @@ import br.com.caelum.vraptor.Put;
 import br.com.caelum.vraptor.controller.BeanClass;
 import br.com.caelum.vraptor.controller.HttpMethod;
 import br.com.caelum.vraptor.core.ReflectionProvider;
+import br.com.caelum.vraptor.proxy.BridgeMethods;
 import br.com.caelum.vraptor.util.StringUtils;
 
 import com.google.common.base.Predicate;
@@ -97,7 +98,8 @@ public class PathAnnotationRoutesParser implements RoutesParser {
 		EnumSet<HttpMethod> typeMethods = getHttpMethods(baseType);
 
 		List<Route> routes = new ArrayList<>();
-		for (Method javaMethod : baseType.getMethods()) {
+		for (Method method : baseType.getMethods()) {
+			Method javaMethod = withoutBridge(method);
 			if (isEligible(javaMethod)) {
 				String[] uris = getURIsFor(javaMethod, baseType);
 
@@ -123,6 +125,15 @@ public class PathAnnotationRoutesParser implements RoutesParser {
 		}
 
 		return routes;
+	}
+
+	/**
+	 * A controller has no routes for the methods it inherits from a non-public class, because javac adds a bridge for them.
+	 * The exception are the generic ones, which only have a bridge since Java 11.
+	 */
+	private Method withoutBridge(Method method) {
+		Method inherited = BridgeMethods.inheritedMethod(method);
+		return BridgeMethods.hasMoreSpecificTypes(inherited, method.getDeclaringClass()) ? inherited : method;
 	}
 
 	private EnumSet<HttpMethod> getHttpMethods(AnnotatedElement annotated) {

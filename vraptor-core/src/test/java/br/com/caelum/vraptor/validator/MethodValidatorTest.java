@@ -28,9 +28,9 @@ import java.util.Locale;
 
 import javax.validation.MessageInterpolator;
 import javax.validation.ValidatorFactory;
+import javax.validation.constraints.Email;
 import javax.validation.constraints.Min;
 
-import org.hibernate.validator.constraints.Email;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.MockitoAnnotations;
@@ -110,8 +110,8 @@ public class MethodValidatorTest {
 		methodInfo.setControllerMethod(withConstraint);
 		methodInfo.setParameter(0, "a");
 
-		Message[] expected = { new SimpleMessage("email", "deve ser maior ou igual a 10"),
-				new SimpleMessage("email", "Não é um endereço de e-mail") };
+		Message[] expected = { new SimpleMessage("email", "deve ser maior que ou igual à 10"),
+				new SimpleMessage("email", "deve ser um endereço de e-mail bem formado") };
 
 		getMethodValidator().validate(new MethodReady(withConstraint), instance, methodInfo, validator);
 		assertThat(validator.getErrors(), hasSize(2));

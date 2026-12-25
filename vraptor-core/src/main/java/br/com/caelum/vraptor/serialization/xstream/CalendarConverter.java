@@ -21,7 +21,8 @@ import javax.annotation.Priority;
 import javax.enterprise.context.ApplicationScoped;
 import javax.enterprise.inject.Alternative;
 import javax.interceptor.Interceptor;
-import javax.xml.bind.DatatypeConverter;
+
+import br.com.caelum.vraptor.serialization.ISO8601Calendar;
 
 import com.thoughtworks.xstream.converters.Converter;
 import com.thoughtworks.xstream.converters.MarshallingContext;
@@ -46,13 +47,13 @@ public class CalendarConverter implements Converter {
 	
 	@Override
 	public void marshal(Object source, HierarchicalStreamWriter writer, MarshallingContext context) {
-		String out = DatatypeConverter.printDateTime((Calendar) source);
+		String out = ISO8601Calendar.format((Calendar) source);
 		writer.setValue(out);
 	}
 	
 	@Override
 	public Object unmarshal(HierarchicalStreamReader reader, UnmarshallingContext context) {
 		String value = reader.getValue();
-		return DatatypeConverter.parseDateTime(value);
+		return ISO8601Calendar.parse(value);
 	}
 }

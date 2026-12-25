@@ -24,7 +24,6 @@ import static org.junit.Assert.fail;
 
 import java.lang.reflect.Method;
 
-import net.vidageek.mirror.dsl.Mirror;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -72,7 +71,9 @@ public class JavassistProxifierTest {
 				return null;
 			}
 		});
-		new Mirror().on(proxy).invoke().method("finalize").withoutArgs();
+		proxy.hashCode();
+		proxy.toString();
+		proxy.equals(proxy);
 	}
 
 	@Test
@@ -128,6 +129,20 @@ public class JavassistProxifierTest {
 	}
 	
 	@Test
+	public void shouldInterceptGenericMethodInheritedFromNonPublicClass() throws Exception {
+		final Method inherited = NonPublicBase.class.getDeclaredMethod("save", Object.class);
+		InheritingClass proxy = proxifier.proxify(InheritingClass.class, new MethodInvocation<InheritingClass>() {
+			@Override
+			public Object intercept(InheritingClass proxy, Method method, Object[] args, SuperMethod superMethod) {
+				assertThat(method, is(inherited));
+				return "intercepted " + args[0];
+			}
+		});
+
+		assertThat(proxy.save("entity"), is("intercepted entity"));
+	}
+
+	@Test
 	public void shouldConsiderSuperclassWhenProxifiyngProxy() throws Exception {
 		MethodInvocation<C> handler = new MethodInvocation<C>() {
 			@Override
@@ -139,6 +154,13 @@ public class JavassistProxifierTest {
 		C firstProxy = proxifier.proxify(C.class, handler);
 		C secondProxy = proxifier.proxify(firstProxy.getClass(), handler);
 		assertEquals(firstProxy.getClass(), secondProxy.getClass());
+	}
+
+	static class NonPublicBase<T> {
+		public T save(T t) { throw new AssertionError("should be intercepted"); }
+	}
+
+	public static class InheritingClass extends NonPublicBase<String> {
 	}
 
 	static class A<T> {

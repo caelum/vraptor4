@@ -17,6 +17,7 @@ package br.com.caelum.vraptor.proxy;
 
 import static javassist.util.proxy.ProxyFactory.isProxyClass;
 
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
 import javassist.util.proxy.MethodFilter;
@@ -103,7 +104,12 @@ public class JavassistProxifier implements Proxifier {
 		@Override
 		public Object invoke(Object self, Method thisMethod, final Method proceed, Object[] args)
 			throws Throwable {
-			return handler.intercept((T) self, thisMethod, args, new SuperMethod() {
+			Method method = BridgeMethods.inheritedMethod(thisMethod);
+			if (method.isBridge()) {
+				return invokeBridge(self, proceed, args);
+			}
+
+			return handler.intercept((T) self, method, args, new SuperMethod() {
 				@Override
 				public Object invoke(Object proxy, Object[] args) {
 					try {
@@ -113,6 +119,17 @@ public class JavassistProxifier implements Proxifier {
 					}
 				}
 			});
+		}
+
+		/**
+		 * The bridge calls another method of the proxy, which is the one that must be intercepted.
+		 */
+		private Object invokeBridge(Object self, Method proceed, Object[] args) throws Throwable {
+			try {
+				return proceed.invoke(self, args);
+			} catch (InvocationTargetException e) {
+				throw e.getCause();
+			}
 		}
 	}
 }

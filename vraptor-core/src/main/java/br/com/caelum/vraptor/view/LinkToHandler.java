@@ -74,6 +74,7 @@ import com.google.common.collect.ForwardingMap;
 public class LinkToHandler extends ForwardingMap<Class<?>, Object> {
 
 	private static final Logger logger = LoggerFactory.getLogger(LinkToHandler.class);
+	private static final boolean JAVA_8 = System.getProperty("java.specification.version").startsWith("1.");
 
 	private final ServletContext context;
 	private final Router router;
@@ -123,7 +124,7 @@ public class LinkToHandler extends ForwardingMap<Class<?>, Object> {
 			try {
 				linkToInterface = interfaces.get(controller);
 				if (linkToInterface == null) {
-					String path = context.getContextPath().replace('/', '$');
+					String path = context.getContextPath().replace('/', '$').replace('.', '_');
 					String interfaceName = controller.getName() + "$linkTo" + path;
 					linkToInterface = createLinkToInterface(controller, interfaceName);
 					interfaces.put(controller, linkToInterface);
@@ -187,10 +188,19 @@ public class LinkToHandler extends ForwardingMap<Class<?>, Object> {
 					logger.debug("added getter {} to interface {}", getter.getName(), controller);
 				}
 			}
-			return inter.toClass();
+			return load(inter, controller);
 		} catch (CannotCompileException | NotFoundException e) {
 			throw new ProxyCreationException(e);
 		}
+	}
+
+	private Class<?> load(CtClass type, Class<?> controller) throws CannotCompileException {
+		if (JAVA_8) {
+			// also works with older versions of Javassist, which other libraries may bring
+			return type.toClass();
+		}
+		// newer versions of Java only allow defining a class next to another one of the same package
+		return type.getClassPool().toClass(type, controller, controller.getClassLoader(), controller.getProtectionDomain());
 	}
 
 	private CtClass[] createParameters(CtClass objectType, int num) {

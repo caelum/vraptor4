@@ -185,6 +185,24 @@ public class LinkToHandlerTest {
 		assertThat(object1.getClass().getName(), containsString("$linkTo$another_$$"));
 	}
 
+	@Test
+	public void shouldWorkWithDotsInTheContextPath() throws Throwable {
+		when(context.getContextPath()).thenReturn("/my-app-1.0.0");
+		when(router.urlFor(TestController.class, anotherMethod, new Object[2])).thenReturn("/expectedURL");
+
+		String uri = invoke(handler.get(new DefaultBeanClass(TestController.class)), "getAnotherMethod");
+		assertThat(uri, is("/my-app-1.0.0/expectedURL"));
+	}
+
+	@Test
+	public void shouldFindMethodInheritedFromNonPublicClassAmongOverloads() throws Throwable {
+		Method inherited = NonPublicBase.class.getDeclaredMethod("save", Object.class);
+		when(router.urlFor(InheritingController.class, inherited, new Object[]{"entity"})).thenReturn("/expectedURL");
+
+		String uri = invoke(handler.get(new DefaultBeanClass(InheritingController.class)), "save", "entity");
+		assertThat(uri, is("/path/expectedURL"));
+	}
+
 	private String invoke(Object obj, String methodName, Object...args) throws Throwable {
 		Class<?>[] types = extractTypes(args);
 		
@@ -213,6 +231,21 @@ public class LinkToHandlerTest {
 			classes[i] = args[i].getClass();
 		}
 		return classes;
+	}
+
+	static class NonPublicBase<T> {
+		public void save(T entity) {
+
+		}
+	}
+
+	public static class InheritingController extends NonPublicBase<String> {
+		public void save(String a, int b) {
+
+		}
+		public void save(String a, int b, int c) {
+
+		}
 	}
 
 	static class TestController {

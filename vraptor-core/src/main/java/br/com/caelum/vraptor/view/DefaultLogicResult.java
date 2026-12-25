@@ -119,6 +119,7 @@ public class DefaultLogicResult implements LogicResult {
 					ControllerMethod old = methodInfo.getControllerMethod();
 					methodInfo.setControllerMethod(DefaultControllerMethod.instanceFor(type, method));
 					int usesBefore = resultUses();
+					method.setAccessible(true); // the controller may inherit it from a non-public class
 					Object methodResult = method.invoke(container.instanceFor(type), args);
 					methodInfo.setControllerMethod(old);
 

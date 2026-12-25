@@ -10,7 +10,7 @@
 
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<weld.version>3.0.4.Final</weld.version>
+		<weld.version>3.1.9.Final</weld.version>
 	</properties>
 
 	<dependencies>
@@ -29,7 +29,7 @@
 		<dependency>
 			<groupId>org.hibernate</groupId>
 			<artifactId>hibernate-entitymanager</artifactId>
-			<version>5.3.1.Final</version>
+			<version>5.6.15.Final</version>
 		</dependency>
 
 		<dependency>
@@ -102,9 +102,9 @@
 		</dependency>
 		
 		<dependency>
-			<groupId>org.hibernate</groupId>
+			<groupId>org.hibernate.validator</groupId>
 			<artifactId>hibernate-validator-cdi</artifactId>
-			<version>5.1.1.Final</version>
+			<version>6.2.6.Final</version>
 		</dependency>
 
 		<dependency>
@@ -144,7 +144,7 @@
 		<dependency>
 			<groupId>org.mockito</groupId>
 			<artifactId>mockito-core</artifactId>
-			<version>1.9.5</version>
+			<version>4.11.0</version>
 			<scope>test</scope>
 	</dependency>
 			
@@ -168,7 +168,7 @@
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-war-plugin</artifactId>
-				<version>2.4</version>
+				<version>3.4.0</version>
 			</plugin>
 			
 			<plugin>

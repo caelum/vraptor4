@@ -564,4 +564,37 @@ public class PathAnnotationRoutesParserTest {
 		parser.rulesFor(new DefaultBeanClass(WrongGetAnnotatedController.class));
 	}
 
+	@Test
+	public void shouldAddRoutesToGenericMethodsInheritedFromNonPublicClass() throws Exception {
+		List<Route> routes = parser.rulesFor(new DefaultBeanClass(InheritingController.class));
+
+		assertThat(routes.size(), is(1));
+		assertTrue(routes.get(0).canHandle("/inheriting/save"));
+		assertTrue(routes.get(0).canHandle(InheritingController.class, NonPublicBase.class.getMethod("save", Object.class)));
+	}
+
+	@Test
+	public void shouldAddOnlyOneRouteToOverriddenGenericMethod() throws Exception {
+		List<Route> routes = parser.rulesFor(new DefaultBeanClass(OverridingController.class));
+
+		assertThat(routes.size(), is(1));
+		assertTrue(routes.get(0).canHandle(OverridingController.class, OverridingController.class.getMethod("save", String.class)));
+	}
+
+	static class NonPublicBase<T> {
+		public void save(T entity) {
+		}
+		public void withoutRoute() {
+		}
+	}
+
+	public static class InheritingController extends NonPublicBase<String> {
+	}
+
+	public static class OverridingController extends NonPublicBase<String> {
+		@Override
+		public void save(String entity) {
+		}
+	}
+
 }

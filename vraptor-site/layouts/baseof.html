@@ -14,7 +14,7 @@
       </ul>
     </nav>
     {{ end }}
-    <main class="container{{ if eq .Section "docs" }} doc-container{{ end }}">
+    <main class="container">
       {{ block "main" . }}{{ end }}
     </main>
     {{ if not $nav }}{{ partial (printf "footer-%s.html" $lang) . }}{{ end }}

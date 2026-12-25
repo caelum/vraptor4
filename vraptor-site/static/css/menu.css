@@ -79,7 +79,10 @@
 }
 
 .breadcrumbs {
-  margin: 2em 3em 0px;
+  margin-top: 1.6em;
+}
+
+.breadcrumbs a {
   font-size: .8em;
 }
 
@@ -110,6 +113,7 @@
 	}
 	.main-nav {
 		max-height: 100%;
+		padding: 0 2em;
 	}
 	.doc-nav ul {
 		column-count: 2;

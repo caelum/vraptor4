@@ -73,11 +73,20 @@ header {
   text-align: center;
 }
 
-.container {
+.container,
+.main-nav,
+.breadcrumbs {
   max-width: 1200px;
   margin-left: auto;
   margin-right: auto;
+}
+
+.container {
   padding: 1em .5em;
+}
+
+.breadcrumbs {
+  padding: 0 .5em;
 }
 
 .note {
@@ -273,12 +282,6 @@ header {
     vertical-align: bottom;
 }
 
-.doc-container {
-    max-width: 55em;
-    margin-left: auto;
-    margin-right: auto;
-}
-
 @media (min-width: 400px) {
   .site-search-link {
     display: none;
@@ -318,6 +321,10 @@ header {
 @media (min-width: 640px) {
   .container {
     padding: 1em 2em;
+  }
+
+  .breadcrumbs {
+    padding: 0 2em;
   }
 }
 

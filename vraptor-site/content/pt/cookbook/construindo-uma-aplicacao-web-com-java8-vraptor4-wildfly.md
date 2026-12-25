@@ -10,7 +10,7 @@ Há pouco mais de dois meses acompanhamos o lançamento do novo Java 1.8, cheio 
 
 O VRaptor 4 foi totalmente modificado para usar o CDI em sua engine de Injeção de Dependências. Isso torna o framework totalmente aderente à plataforma Java Enterprise Edition (JavaEE).
 
-Neste post irei mostrar como construir uma aplicação VRaptor 4, usando recursos do novo Java 8 e rodando no WildFly 8, o novo aplication server da JBoss que implementa Java EE 7. Em relação ao banco de dados, a aplicação usará o datasource padrão do Wildfly que usa o banco H2.
+Neste post irei mostrar como construir uma aplicação VRaptor 4, usando recursos do novo Java 8 e rodando no WildFly 18, o aplication server da JBoss que implementa Java EE 8. Em relação ao banco de dados, a aplicação usará o datasource padrão do Wildfly que usa o banco H2.
 
 O código da aplicação completa está disponível [aqui](http://github.com/rsaraiva/v4_wildfly_jta).
 
@@ -36,7 +36,7 @@ Para começar, crie um projeto Web com Maven utilizando sua IDE preferida. Abra 
         <dependency>
             <groupId>br.com.caelum</groupId>
             <artifactId>vraptor</artifactId>
-            <version>4.2.2</version> <!-- a última versão que suporta o WildFly 8 -->
+            <version>{{< version "vraptor" >}}</version>
         </dependency>
         <dependency>
             <groupId>br.com.caelum.vraptor</groupId>
@@ -85,8 +85,6 @@ Para começar, crie um projeto Web com Maven utilizando sua IDE preferida. Abra 
 ~~~
 
 A primeira dependência é a do novo VRaptor 4, versão final. Na sequência, incluimos o plugin `vraptor-javatime` que faz o VRaptor reconhecer todos os tipos da nova api de datas. Depois vem a dependência da JSTL para trabalharmos nas JSPs, o hibernate, a lib do CDI e pro fim, a lib do Java EE 7. Na tag plugins, definimos que queremos utilizar Java 8 na construção da aplicação.
-
-No WildFly 8.1, crie também o arquivo `WEB-INF/beans.xml` descrito em [Dependências e pré-requisitos](/pt/docs/dependencias-e-pre-requisitos). As versões mais novas não precisam dele.
 
 Agora vamos criar nosso modelo - uma simples entidade para representar Eventos.
 

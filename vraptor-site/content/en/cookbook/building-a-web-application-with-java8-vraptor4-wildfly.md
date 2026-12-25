@@ -10,7 +10,7 @@ Some months ago Java 8 was lauched, with new features and APIs. And some weeks b
 
 VRaptor 4 was complete refactored to support CDI built-in, and now are compatible to use Java EE 7 resources.
 
-In this post I will explain how building a VRaptor 4 Application, used new features of Java 8 and running on the WildFly 8, the new Application Server built by JBoss that implements Java EE 7. The database used by this article will be H2, available out of box by Wildfly.
+In this post I will explain how building a VRaptor 4 Application, used new features of Java 8 and running on the WildFly 18, the Application Server built by JBoss that implements Java EE 8. The database used by this article will be H2, available out of box by Wildfly.
 
 The complete application code is available [here](http://github.com/rsaraiva/v4_wildfly_jta).
 
@@ -36,7 +36,7 @@ To start, create a maven web project using your favorite IDE. Open the Maven con
         <dependency>
             <groupId>br.com.caelum</groupId>
             <artifactId>vraptor</artifactId>
-            <version>4.2.2</version> <!-- the last version that supports WildFly 8 -->
+            <version>{{< version "vraptor" >}}</version>
         </dependency>
         <dependency>
             <groupId>br.com.caelum.vraptor</groupId>
@@ -85,8 +85,6 @@ To start, create a maven web project using your favorite IDE. Open the Maven con
 ~~~
 
 The first dependency of you project is VRaptor 4, and before we need to include `vraptor-javatime` to allow VRaptor to work with new Java Date API. And the next step will include Java EE dependencies like JSTL, JPA provider and so on. And most important: we need to declare in plugins node that we want to use Java 1.8 compilation.
-
-On WildFly 8.1, also create the `WEB-INF/beans.xml` file described in [Dependencies and prerequisites](/en/docs/dependencies-and-prerequisites). Newer versions don't need it.
 
 Now we will create our model - a simple entity to represent Events.
 
